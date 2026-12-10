@@ -94,6 +94,46 @@
         .comparativa-table th { border: 1px solid #000000; padding: 8px; background-color: #f1f5f9; }
         .comparativa-table td { border: 1px solid #000000; padding: 6px; }
 
+        /* === Rediseño interfaz del editor (no afecta a las hojas impresas) === */
+        .barra-resumen { position: sticky; top: 0; z-index: 90; display: flex; gap: 20px; align-items: center; background: #111111; color: #FFFFFF; border-radius: 10px; padding: 9px 16px; margin-bottom: 15px; box-shadow: 0 6px 18px rgba(0,0,0,0.20); flex-wrap: wrap; }
+        .barra-resumen-item { display: flex; flex-direction: column; line-height: 1.2; }
+        .barra-resumen-item span { font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--yellow-brand); font-weight: 700; }
+        .barra-resumen-item strong { font-size: 14px; font-weight: 800; }
+        .barra-resumen .btn { margin-left: auto; }
+        .estancias-toolbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
+        .estancias-toolbar input { flex: 1; min-width: 200px; }
+        .btn-mini { padding: 6px 12px !important; font-size: 11.5px !important; }
+        .estancias-count { font-size: 11.5px; font-weight: 700; color: var(--text-muted); margin-left: auto; white-space: nowrap; }
+        .estancias-index { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+        .estancias-index:empty { display: none; }
+        .estancia-chip { background: #F1F5F9; border: 1px solid var(--border-color); border-radius: 999px; padding: 5px 11px; font-size: 11px; font-weight: 700; color: #334155; cursor: pointer; transition: all 0.15s ease; }
+        .estancia-chip:hover { background: var(--yellow-brand); border-color: var(--yellow-brand); color: #000000; }
+        .estancias-sin-resultados { text-align: center; color: var(--text-muted); font-weight: 600; padding: 18px; }
+        .estancia-box { background: var(--white-pure) !important; border: 1px solid var(--border-color); border-left: 4px solid var(--yellow-brand); box-shadow: 0 2px 10px rgba(0,0,0,0.04); overflow: hidden; scroll-margin-top: 70px; transition: box-shadow 0.2s ease; }
+        .estancia-box:hover { box-shadow: 0 6px 20px rgba(0,0,0,0.08); }
+        .estancia-head { display: flex; align-items: center; gap: 10px; cursor: pointer; margin: -14px -14px 12px -14px; padding: 10px 14px; background: #F8FAFC; border-bottom: 1px solid var(--border-color); user-select: none; }
+        .estancia-toggle { font-size: 14px; color: var(--text-muted); transition: transform 0.2s ease; flex-shrink: 0; }
+        .estancia-colapsada .estancia-toggle { transform: rotate(-90deg); }
+        .estancia-colapsada .estancia-cuerpo { display: none; }
+        .estancia-colapsada .estancia-head { border-bottom: none; margin-bottom: -14px; }
+        .estancia-num { width: 26px; height: 26px; border-radius: 50%; background: var(--black-main); color: #FFFFFF; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; flex-shrink: 0; }
+        .estancia-nombre-resumen { font-size: 14px; font-weight: 800; }
+        .estancia-planta-pill { font-size: 10px; font-weight: 800; letter-spacing: 0.5px; padding: 3px 8px; border-radius: 999px; background: #E0E7FF; color: #3730A3; flex-shrink: 0; }
+        .estancia-planta-pill.planta-alta { background: #DBEAFE; color: #1E40AF; }
+        .estancia-planta-pill.planta-baja { background: #FEF3C7; color: #92400E; }
+        .estancia-head-stats { font-size: 11.5px; font-weight: 600; color: var(--text-muted); margin-left: auto; text-align: right; white-space: nowrap; }
+        .estancia-tubo-pill { font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 999px; background: #FEE2E2; color: #B91C1C; flex-shrink: 0; }
+        .estancia-destacada { box-shadow: 0 0 0 3px rgba(238,182,49,0.55), 0 6px 20px rgba(0,0,0,0.10) !important; }
+        .orientativa-estancia-box { background: var(--white-pure); }
+        .folio-row { transition: border-color 0.15s ease; }
+        .folio-row:hover { border-color: var(--yellow-brand); }
+        @media (max-width: 900px) {
+            .barra-resumen { gap: 12px; }
+            .folio-row { grid-template-columns: 60px 1fr 1fr 1fr; }
+            .estancia-head-stats { display: none; }
+        }
+        @media print { .barra-resumen, .estancias-toolbar, .estancias-index { display: none !important; } }
+
         .a4-sheet-container {
             background: #FFFFFF !important;
             padding: 0 !important;
@@ -171,6 +211,15 @@
 </header>
 
 <div class="container">
+
+    <div class="barra-resumen no-print">
+        <div class="barra-resumen-item"><span>Proyecto</span><strong id="barra-titulo">—</strong></div>
+        <div class="barra-resumen-item"><span>Estancias</span><strong id="barra-estancias">0</strong></div>
+        <div class="barra-resumen-item"><span>m² totales</span><strong id="barra-m2">0,00</strong></div>
+        <div class="barra-resumen-item"><span>Potencia total</span><strong id="barra-potencia">0 W</strong></div>
+        <div class="barra-resumen-item"><span>Folios</span><strong id="barra-folios">0</strong></div>
+        <button class="btn btn-primary btn-mini" onclick="generarTodo()">⚡ Calcular</button>
+    </div>
 
     <div class="card no-print">
         <div class="card-title">1. Configuración del Proyecto</div>
@@ -279,6 +328,14 @@
 
     <div class="card no-print">
         <div class="card-title">2. Estancias y Configuración de Folios (Definitivo)</div>
+        <div class="estancias-toolbar no-print">
+            <input type="text" id="buscar-estancia" placeholder="🔍 Buscar estancia o planta…" oninput="filtrarEstancias()">
+            <button class="btn btn-outline btn-mini" onclick="plegarTodasEstancias()">Plegar todas</button>
+            <button class="btn btn-outline btn-mini" onclick="desplegarTodasEstancias()">Desplegar todas</button>
+            <span class="estancias-count" id="estancias-count"></span>
+        </div>
+        <div class="estancias-index no-print" id="indice-estancias"></div>
+        <div id="estancias-sin-resultados" class="estancias-sin-resultados" style="display:none;">Ninguna estancia coincide con la búsqueda.</div>
         <div id="estancias-container"></div>
         <div style="display: flex; gap: 10px; margin-top: 8px; flex-wrap: wrap;">
             <button class="btn btn-outline" onclick="agregarEstancia(); guardarEstadoLocal();">+ Añadir Nueva Estancia</button>
@@ -732,6 +789,7 @@
             if (conTubo && obs.value.trim() === '') { obs.value = 'CON TUBO'; }
             if (!conTubo && obs.value.trim() === 'CON TUBO') { obs.value = ''; }
         });
+        actualizarResumenEstancia(id);
     }
 
     function moverEstancia(id, direccion) {
@@ -739,7 +797,91 @@
         const contenedor = document.getElementById('estancias-container'); if (!contenedor) return;
         if (direccion < 0) { const anterior = div.previousElementSibling; if (anterior) contenedor.insertBefore(div, anterior); }
         else { const siguiente = div.nextElementSibling; if (siguiente) contenedor.insertBefore(siguiente, div); }
-        guardarEstadoLocal(); generarTodo();
+        guardarEstadoLocal(); generarTodo(); renumerarEstancias();
+    }
+
+    function toggleEstancia(id) { const est = document.getElementById(`estancia-${id}`); if (est) est.classList.toggle('estancia-colapsada'); }
+    function plegarTodasEstancias() { document.querySelectorAll('.estancia-box').forEach(e => e.classList.add('estancia-colapsada')); }
+    function desplegarTodasEstancias() { document.querySelectorAll('.estancia-box').forEach(e => e.classList.remove('estancia-colapsada')); }
+
+    function actualizarResumenEstancia(id) {
+        const est = document.getElementById(`estancia-${id}`); if (!est) return;
+        const nombreEl = document.getElementById(`est-nombre-resumen-${id}`);
+        const plantaEl = document.getElementById(`est-planta-resumen-${id}`);
+        const statsEl = document.getElementById(`est-stats-${id}`);
+        const tuboEl = document.getElementById(`est-tubo-resumen-${id}`);
+        if (!nombreEl || !plantaEl || !statsEl || !tuboEl) return;
+        const nombre = (est.querySelector('.est-nombre').value || '').trim() || 'Sin nombre';
+        const planta = (est.querySelector('.est-planta').value || '').trim() || '—';
+        const m2 = parseFloat(est.querySelector('.est-m2').value) || 0;
+        const folios = est.querySelectorAll('.folio-row');
+        let watts = 0; folios.forEach(fol => { watts += (parseFloat(fol.querySelector('.fol-ml').value) || 0) * (parseInt(fol.querySelector('.fol-tipo').value) || 75); });
+        nombreEl.textContent = nombre.toUpperCase();
+        plantaEl.textContent = planta.toUpperCase();
+        plantaEl.className = 'estancia-planta-pill planta-' + planta.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+        statsEl.textContent = `${formatearDecimal(m2)} m² · ${folios.length} folio${folios.length === 1 ? '' : 's'} · ${formatearNumero(watts)} W`;
+        const conTubo = est.querySelector('.est-contubo').checked;
+        tuboEl.textContent = conTubo ? 'CON TUBO' : '';
+        tuboEl.style.display = conTubo ? '' : 'none';
+        actualizarIndiceEstancias();
+    }
+
+    function renumerarEstancias() {
+        const cajas = document.querySelectorAll('#estancias-container .estancia-box');
+        cajas.forEach((caja, i) => {
+            const num = caja.querySelector('.estancia-num'); if (num) num.textContent = i + 1;
+            const id = parseInt(caja.id.replace('estancia-', ''), 10);
+            if (!isNaN(id)) actualizarResumenEstancia(id);
+        });
+        const totalFolios = document.querySelectorAll('#estancias-container .folio-row').length;
+        const countEl = document.getElementById('estancias-count');
+        if (countEl) countEl.textContent = `${cajas.length} estancia${cajas.length === 1 ? '' : 's'} · ${totalFolios} folios`;
+        actualizarIndiceEstancias();
+    }
+
+    function actualizarIndiceEstancias() {
+        const indice = document.getElementById('indice-estancias'); if (!indice) return;
+        const cajas = document.querySelectorAll('#estancias-container .estancia-box');
+        indice.innerHTML = '';
+        cajas.forEach((caja, i) => {
+            const id = parseInt(caja.id.replace('estancia-', ''), 10); if (isNaN(id)) return;
+            const nombre = (caja.querySelector('.est-nombre').value || '').trim() || `Hueco ${i + 1}`;
+            const chip = document.createElement('button');
+            chip.type = 'button'; chip.className = 'estancia-chip';
+            chip.textContent = `${i + 1}. ${nombre.toUpperCase()}`;
+            chip.onclick = () => irAEstancia(id);
+            indice.appendChild(chip);
+        });
+    }
+
+    function irAEstancia(id) {
+        const est = document.getElementById(`estancia-${id}`); if (!est) return;
+        est.classList.remove('estancia-colapsada');
+        est.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        est.classList.add('estancia-destacada');
+        setTimeout(() => est.classList.remove('estancia-destacada'), 1600);
+    }
+
+    function filtrarEstancias() {
+        const q = (document.getElementById('buscar-estancia').value || '').toLowerCase().trim();
+        let visibles = 0;
+        document.querySelectorAll('#estancias-container .estancia-box').forEach(caja => {
+            const texto = ((caja.querySelector('.est-nombre').value || '') + ' ' + (caja.querySelector('.est-planta').value || '')).toLowerCase();
+            const ok = !q || texto.includes(q);
+            caja.style.display = ok ? '' : 'none';
+            if (ok) visibles++;
+        });
+        const sinRes = document.getElementById('estancias-sin-resultados');
+        if (sinRes) sinRes.style.display = visibles === 0 ? '' : 'none';
+    }
+
+    function actualizarBarraResumen() {
+        const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+        set('barra-titulo', (document.getElementById('titulo').value || '—').toUpperCase());
+        set('barra-estancias', document.querySelectorAll('#estancias-container .estancia-box').length);
+        const m2 = document.getElementById('res-m2-totales'); set('barra-m2', m2 ? m2.innerText : '0,00');
+        const pot = document.getElementById('res-pot-total'); set('barra-potencia', pot ? `${pot.innerText} W` : '0 W');
+        const fol = document.getElementById('res-udes-folio'); set('barra-folios', fol ? fol.innerText : '0');
     }
 
     function agregarEstancia() { agregarEstanciaConDatos("BAJA", "", "", false, []); guardarEstadoLocal(); }
@@ -747,8 +889,17 @@
     function agregarEstanciaConDatos(plantaVal, nombreVal, m2Val, conTuboVal, foliosArr) {
         estanciaCount++; const id = estanciaCount; const div = document.createElement('div'); div.className = 'estancia-box'; div.id = `estancia-${id}`;
         div.innerHTML = `
+            <div class="estancia-head" onclick="toggleEstancia(${id})" title="Plegar / desplegar">
+                <span class="estancia-toggle">▾</span>
+                <span class="estancia-num" id="est-num-${id}">1</span>
+                <span class="estancia-nombre-resumen" id="est-nombre-resumen-${id}"></span>
+                <span class="estancia-planta-pill" id="est-planta-resumen-${id}"></span>
+                <span class="estancia-head-stats" id="est-stats-${id}"></span>
+                <span class="estancia-tubo-pill" id="est-tubo-resumen-${id}"></span>
+            </div>
+            <div class="estancia-cuerpo">
             <div style="display: grid; grid-template-columns: 120px 1fr 140px 140px; gap: 10px; margin-bottom: 8px; align-items: end;">
-                <div class="form-group"><label>Planta</label><input type="text" class="est-planta" placeholder="Ej. 0, -1, ALTA" value="${plantaVal}" oninput="guardarEstadoLocal();"></div>
+                <div class="form-group"><label>Planta</label><input type="text" class="est-planta" placeholder="Ej. 0, -1, ALTA" value="${plantaVal}" oninput="actualizarResumenEstancia(${id}); guardarEstadoLocal();"></div>
                 <div class="form-group"><label>Nombre del Hueco / Estancia</label><input type="text" class="est-nombre" placeholder="Ej. PASILLO, SALÓN..." value="${nombreVal}" oninput="calcularEstancia(${id}); guardarEstadoLocal();"></div>
                 <div class="form-group"><label>Superficie (m²)</label><input type="number" step="0.01" class="est-m2" placeholder="0.00" value="${m2Val}" oninput="calcularEstancia(${id}); guardarEstadoLocal();"></div>
                 <div class="form-group" style="justify-content: center; height: 100%;">
@@ -774,9 +925,11 @@
                     </div>
                 </div>
             </div>
+            </div>
         `;
         document.getElementById('estancias-container').appendChild(div);
         if (Array.isArray(foliosArr) && foliosArr.length > 0) { foliosArr.forEach(f => { agregarFolio(id, f.ml ?? "", f.tipo ?? 75, f.wcal ?? "", f.cable ?? "", false, f.obs ?? (conTuboVal ? "CON TUBO" : "")); }); } else { agregarFolio(id, "", 75, "", "", false); }
+        renumerarEstancias();
     }
 
     function agregarEstanciaOrientativa() {
@@ -830,7 +983,7 @@
     }
 
     function eliminarEstancia(id) {
-        if (document.querySelectorAll('.estancia-box').length > 1 || document.querySelectorAll('.orientativa-estancia-box').length > 0) { document.getElementById(`estancia-${id}`).remove(); reordenarTodosLosFolios(); guardarEstadoLocal(); } else { alert("Debe haber al menos un hueco en el proyecto."); }
+        if (document.querySelectorAll('.estancia-box').length > 1 || document.querySelectorAll('.orientativa-estancia-box').length > 0) { document.getElementById(`estancia-${id}`).remove(); reordenarTodosLosFolios(); guardarEstadoLocal(); renumerarEstancias(); } else { alert("Debe haber al menos un hueco en el proyecto."); }
     }
 
     function agregarFolio(estanciaId, mlVal = "", tipoVal = 75, wcalVal = "", cableVal = "", guardar = true, obsVal = "") {
@@ -843,10 +996,10 @@
             <div class="form-group"><label style="font-size:9px;">CABLE</label><input type="text" class="fol-cable" placeholder="Ej. 3M..." value="${cableVal}" oninput="guardarEstadoLocal()"></div>
             <div class="form-group"><label style="font-size:9px;">Potencia W/ML</label><select class="fol-tipo txt-${tipoVal}" onchange="cambiarColorTipo(this); calcularEstancia(${estanciaId}); guardarEstadoLocal();"><option value="75" class="txt-75" ${tipoVal == 75 ? 'selected' : ''}>75 W/ML</option><option value="116" class="txt-116" ${tipoVal == 116 ? 'selected' : ''}>116 W/ML</option><option value="150" class="txt-150" ${tipoVal == 150 ? 'selected' : ''}>150 W/ML</option></select></div>
             <div class="form-group"><label style="font-size:9px;">Observación</label><input type="text" class="fol-obs" placeholder="Ej. CON TUBO" value="${escaparHtml(obsVal)}" oninput="guardarEstadoLocal()"></div>
-            <button class="btn btn-danger" onclick="this.closest('.folio-row').remove(); reordenarTodosLosFolios(); calcularEstancia(${estanciaId}); guardarEstadoLocal();">✕</button>
+            <button class="btn btn-danger" onclick="this.closest('.folio-row').remove(); reordenarTodosLosFolios(); calcularEstancia(${estanciaId}); renumerarEstancias(); guardarEstadoLocal();">✕</button>
         `;
         container.appendChild(folioDiv); const inputMl = folioDiv.querySelector('.fol-ml'); if (mlVal !== "") { actualizarFolio(inputMl, estanciaId); }
-        reordenarTodosLosFolios(); calcularEstancia(estanciaId); if (guardar) guardarEstadoLocal();
+        reordenarTodosLosFolios(); calcularEstancia(estanciaId); renumerarEstancias(); if (guardar) guardarEstadoLocal();
     }
 
     function cambiarColorTipo(selectElement) { const val = selectElement.value; selectElement.className = `fol-tipo txt-${val}`; }
@@ -859,6 +1012,7 @@
         const liveWm2 = m2 > 0 ? Math.round(totalWatts / m2) : 0;
         const wm2Element = est.querySelector(`#live-wm2-${estanciaId}`); const wcolElement = est.querySelector(`#live-wcol-${estanciaId}`);
         if (wm2Element) wm2Element.innerText = formatearNumero(liveWm2); if (wcolElement) wcolElement.innerText = formatearNumero(totalWatts);
+        actualizarResumenEstancia(estanciaId);
     }
 
     function generarTodo() {
@@ -1126,6 +1280,7 @@
         document.getElementById('etq-dest-nombre').innerText = solicitante.toUpperCase();
         document.getElementById('etq-contacto').innerText = `${solicitante.toUpperCase()} T/ ${telefono}`;
         document.getElementById('etq-referencia-fin').innerText = `Rfa. ${ref}`;
+        actualizarBarraResumen();
 
         verificarAclaracion(); guardarEstadoLocal();
     }
