@@ -45,7 +45,7 @@
         .live-stats { display: flex; gap: 12px; background: #FFFFFF; padding: 6px 12px; border-radius: 6px; border: 1px solid var(--border-color); margin-bottom: 10px; align-items: center; }
         .stat-badge { font-size: 11px; font-weight: 600; color: var(--text-muted); }
         .stat-badge strong { font-size: 14px; color: var(--black-main); }
-        .folio-row { display: grid; grid-template-columns: 75px 1fr 1fr 1fr 1fr 1fr auto; gap: 8px; align-items: center; margin-top: 6px; background: var(--white-pure); padding: 8px 10px; border-radius: 6px; border: 1px solid var(--border-color); }
+        .folio-row { display: grid; grid-template-columns: 75px 1fr 1fr 1fr 1fr 1fr 1fr auto; gap: 8px; align-items: center; margin-top: 6px; background: var(--white-pure); padding: 8px 10px; border-radius: 6px; border: 1px solid var(--border-color); }
         .folio-badge { font-size: 10.5px; font-weight: 700; color: var(--black-main); background: var(--bg-cream); padding: 4px 6px; border-radius: 4px; text-align: center; }
         select.fol-tipo { font-weight: 700; }
         .btn { background-color: var(--black-main); color: var(--white-pure); border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-weight: 700; font-size: 12px; transition: all 0.2s ease; display: inline-flex; align-items: center; gap: 6px; justify-content: center; }
@@ -550,7 +550,8 @@
             foliosDOM.forEach(fol => {
                 foliosArr.push({
                     ml: fol.querySelector('.fol-ml').value, tipo: fol.querySelector('.fol-tipo').value,
-                    wcal: fol.querySelector('.fol-wcal').value, cable: fol.querySelector('.fol-cable').value
+                    wcal: fol.querySelector('.fol-wcal').value, cable: fol.querySelector('.fol-cable').value,
+                    obs: fol.querySelector('.fol-obs') ? fol.querySelector('.fol-obs').value : ''
                 });
             });
             proyectoData.estancias.push({ planta, nombre, m2, conTubo, folios: foliosArr });
@@ -721,6 +722,26 @@
         document.querySelectorAll('.estancia-box').forEach(est => { est.querySelectorAll('.folio-row').forEach(folio => { const badge = folio.querySelector('.folio-badge'); if (badge) badge.innerText = `Folio`; }); });
     }
 
+    function escaparHtml(texto) { return String(texto ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+
+    function aplicarConTuboEstancia(id) {
+        const est = document.getElementById(`estancia-${id}`); if (!est) return;
+        const conTubo = est.querySelector('.est-contubo').checked;
+        est.querySelectorAll('.folio-row').forEach(fol => {
+            const obs = fol.querySelector('.fol-obs'); if (!obs) return;
+            if (conTubo && obs.value.trim() === '') { obs.value = 'CON TUBO'; }
+            if (!conTubo && obs.value.trim() === 'CON TUBO') { obs.value = ''; }
+        });
+    }
+
+    function moverEstancia(id, direccion) {
+        const div = document.getElementById(`estancia-${id}`); if (!div) return;
+        const contenedor = document.getElementById('estancias-container'); if (!contenedor) return;
+        if (direccion < 0) { const anterior = div.previousElementSibling; if (anterior) contenedor.insertBefore(div, anterior); }
+        else { const siguiente = div.nextElementSibling; if (siguiente) contenedor.insertBefore(siguiente, div); }
+        guardarEstadoLocal(); generarTodo();
+    }
+
     function agregarEstancia() { agregarEstanciaConDatos("BAJA", "", "", false, []); guardarEstadoLocal(); }
 
     function agregarEstanciaConDatos(plantaVal, nombreVal, m2Val, conTuboVal, foliosArr) {
@@ -732,7 +753,7 @@
                 <div class="form-group"><label>Superficie (m²)</label><input type="number" step="0.01" class="est-m2" placeholder="0.00" value="${m2Val}" oninput="calcularEstancia(${id}); guardarEstadoLocal();"></div>
                 <div class="form-group" style="justify-content: center; height: 100%;">
                     <label style="display: flex; align-items: center; gap: 6px; cursor: pointer; height: 34px; background: #fff; padding: 0 10px; border: 1px solid var(--border-color); border-radius: 6px; margin: 0;">
-                        <input type="checkbox" class="est-contubo" ${conTuboVal ? 'checked' : ''} onchange="guardarEstadoLocal();" style="width: auto;"> <span style="font-size: 11px; font-weight: 800; color: #000;">CON TUBO</span>
+                        <input type="checkbox" class="est-contubo" ${conTuboVal ? 'checked' : ''} onchange="aplicarConTuboEstancia(${id}); guardarEstadoLocal();" style="width: auto;"> <span style="font-size: 11px; font-weight: 800; color: #000;">CON TUBO</span>
                     </label>
                 </div>
             </div>
@@ -744,14 +765,18 @@
             <div>
                 <label style="margin-bottom: 6px; display:block;">Desglose de Folios Radiantes</label>
                 <div id="folios-container-${id}"></div>
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px; gap: 8px; flex-wrap: wrap;">
                     <button class="btn btn-outline" style="padding: 4px 8px; font-size: 11px;" onclick="agregarFolio(${id}); guardarEstadoLocal();">+ Añadir Folio</button>
-                    <button class="btn btn-danger" onclick="eliminarEstancia(${id})">Eliminar Hueco</button>
+                    <div style="display: flex; gap: 6px; align-items: center;">
+                        <button class="btn btn-outline" style="padding: 4px 8px; font-size: 11px;" onclick="moverEstancia(${id}, -1)">↑ Subir</button>
+                        <button class="btn btn-outline" style="padding: 4px 8px; font-size: 11px;" onclick="moverEstancia(${id}, 1)">↓ Bajar</button>
+                        <button class="btn btn-danger" onclick="eliminarEstancia(${id})">Eliminar Hueco</button>
+                    </div>
                 </div>
             </div>
         `;
         document.getElementById('estancias-container').appendChild(div);
-        if (Array.isArray(foliosArr) && foliosArr.length > 0) { foliosArr.forEach(f => { agregarFolio(id, f.ml ?? "", f.tipo ?? 75, f.wcal ?? "", f.cable ?? "", false); }); } else { agregarFolio(id, "", 75, "", "", false); }
+        if (Array.isArray(foliosArr) && foliosArr.length > 0) { foliosArr.forEach(f => { agregarFolio(id, f.ml ?? "", f.tipo ?? 75, f.wcal ?? "", f.cable ?? "", false, f.obs ?? (conTuboVal ? "CON TUBO" : "")); }); } else { agregarFolio(id, "", 75, "", "", false); }
     }
 
     function agregarEstanciaOrientativa() {
@@ -808,7 +833,7 @@
         if (document.querySelectorAll('.estancia-box').length > 1 || document.querySelectorAll('.orientativa-estancia-box').length > 0) { document.getElementById(`estancia-${id}`).remove(); reordenarTodosLosFolios(); guardarEstadoLocal(); } else { alert("Debe haber al menos un hueco en el proyecto."); }
     }
 
-    function agregarFolio(estanciaId, mlVal = "", tipoVal = 75, wcalVal = "", cableVal = "", guardar = true) {
+    function agregarFolio(estanciaId, mlVal = "", tipoVal = 75, wcalVal = "", cableVal = "", guardar = true, obsVal = "") {
         const container = document.getElementById(`folios-container-${estanciaId}`); const folioDiv = document.createElement('div'); folioDiv.className = 'folio-row';
         folioDiv.innerHTML = `
             <div class="folio-badge">Folio</div>
@@ -817,6 +842,7 @@
             <div class="form-group"><label style="font-size:9px;">W. CAL.</label><input type="text" class="fol-wcal" placeholder="Opcional" value="${wcalVal}" oninput="guardarEstadoLocal()"></div>
             <div class="form-group"><label style="font-size:9px;">CABLE</label><input type="text" class="fol-cable" placeholder="Ej. 3M..." value="${cableVal}" oninput="guardarEstadoLocal()"></div>
             <div class="form-group"><label style="font-size:9px;">Potencia W/ML</label><select class="fol-tipo txt-${tipoVal}" onchange="cambiarColorTipo(this); calcularEstancia(${estanciaId}); guardarEstadoLocal();"><option value="75" class="txt-75" ${tipoVal == 75 ? 'selected' : ''}>75 W/ML</option><option value="116" class="txt-116" ${tipoVal == 116 ? 'selected' : ''}>116 W/ML</option><option value="150" class="txt-150" ${tipoVal == 150 ? 'selected' : ''}>150 W/ML</option></select></div>
+            <div class="form-group"><label style="font-size:9px;">Observación</label><input type="text" class="fol-obs" placeholder="Ej. CON TUBO" value="${escaparHtml(obsVal)}" oninput="guardarEstadoLocal()"></div>
             <button class="btn btn-danger" onclick="this.closest('.folio-row').remove(); reordenarTodosLosFolios(); calcularEstancia(${estanciaId}); guardarEstadoLocal();">✕</button>
         `;
         container.appendChild(folioDiv); const inputMl = folioDiv.querySelector('.fol-ml'); if (mlVal !== "") { actualizarFolio(inputMl, estanciaId); }
@@ -929,7 +955,8 @@
                         ml: parseFloat(fol.querySelector('.fol-ml').value) || 0,
                         tipo: parseInt(fol.querySelector('.fol-tipo').value) || 75,
                         wcal: fol.querySelector('.fol-wcal').value,
-                        cable: fol.querySelector('.fol-cable').value
+                        cable: fol.querySelector('.fol-cable').value,
+                        obs: fol.querySelector('.fol-obs') ? fol.querySelector('.fol-obs').value : ''
                     }));
                 }
 
@@ -972,10 +999,12 @@
                     if (wcalVal !== "" && !isNaN(parseFloat(wcalVal))) { totalWCalSum += parseFloat(wcalVal); tWCalPlanta += parseFloat(wcalVal); }
                     if (cableVal !== "") { const cableNum = parseFloat(cableVal.replace(/[^\d.,]/g, '').replace(',', '.')); if (!isNaN(cableNum)) { totalCableSum += cableNum; tCablePlanta += cableNum; } }
                     
-                    let tdTuboTaller = '';
-                    if (fIndex === 0) { tdTuboTaller = conTubo ? `<td rowspan="${numFoliosEst}" style="color: var(--danger-red); font-weight: 900; background-color: #fef2f2;">CON TUBO</td>` : `<td rowspan="${numFoliosEst}"></td>`; }
+                    const obsTexto = (fol.obs || '').trim();
+                    const tdObsTaller = obsTexto === 'CON TUBO'
+                        ? `<td contenteditable="true" style="color: var(--danger-red); font-weight: 900; background-color: #fef2f2;">${escaparHtml(obsTexto)}</td>`
+                        : `<td contenteditable="true">${escaparHtml(obsTexto)}</td>`;
 
-                    htmlFilasTallerPlanta += `<tr class="${(fIndex === 0 && eIndex > 0) ? 'sep-row' : ''}">${fIndex === 0 ? `<td rowspan="${numFoliosEst}" class="hueco-name">${nombre.toUpperCase()}</td><td rowspan="${numFoliosEst}">${formatearDecimal(m2)}</td><td rowspan="${numFoliosEst}">${formatearNumero(estWm2)}</td>` : ''}<td>${wcalVal}</td>${fIndex === 0 ? `<td rowspan="${numFoliosEst}"><strong>${formatearNumero(estWCol)}</strong></td>` : ''}<td class="txt-${tipo}">${tipo} W</td><td><strong>${folioPlantaIndex}</strong></td><td>${formatearDecimal(ml)}m (${mod})</td><td>${cableVal.toUpperCase()}</td><td></td><td></td><td></td><td></td><td></td>${tdTuboTaller}</tr>`;
+                    htmlFilasTallerPlanta += `<tr class="${(fIndex === 0 && eIndex > 0) ? 'sep-row' : ''}">${fIndex === 0 ? `<td rowspan="${numFoliosEst}" class="hueco-name">${nombre.toUpperCase()}</td><td rowspan="${numFoliosEst}">${formatearDecimal(m2)}</td><td rowspan="${numFoliosEst}">${formatearNumero(estWm2)}</td>` : ''}<td>${wcalVal}</td>${fIndex === 0 ? `<td rowspan="${numFoliosEst}"><strong>${formatearNumero(estWCol)}</strong></td>` : ''}<td class="txt-${tipo}">${tipo} W</td><td><strong>${folioPlantaIndex}</strong></td><td>${formatearDecimal(ml)}m (${mod})</td><td>${cableVal.toUpperCase()}</td><td></td><td></td><td></td><td></td><td></td>${tdObsTaller}</tr>`;
                     folioPlantaIndex++; globalFolioNumTotal++; foliosCountPlanta++;
                 });
             });
