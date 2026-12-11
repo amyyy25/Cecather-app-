@@ -616,11 +616,12 @@
 
         const estOrientativasDOM = document.querySelectorAll('.orientativa-estancia-box');
         estOrientativasDOM.forEach(est => {
+            const planta = est.querySelector('.or-planta').value;
             const nombre = est.querySelector('.or-nombre').value;
             const m2 = est.querySelector('.or-m2').value;
             const densidad = est.querySelector('.or-densidad').value;
             const tipoFolio = est.querySelector('.or-tipo-folio').value;
-            proyectoData.estanciasOrientativas.push({ nombre, m2, densidad, tipoFolio });
+            proyectoData.estanciasOrientativas.push({ planta, nombre, m2, densidad, tipoFolio });
         });
 
         return proyectoData;
@@ -650,7 +651,7 @@
 
         const contenedorOr = document.getElementById('estancias-orientativo-container'); contenedorOr.innerHTML = ''; estanciaOrientativaCount = 0;
         if (Array.isArray(data.estanciasOrientativas) && data.estanciasOrientativas.length > 0) {
-            data.estanciasOrientativas.forEach(e => { agregarEstanciaOrientativaConDatos(e.nombre ?? '', e.m2 ?? '', e.densidad ?? '100', e.tipoFolio ?? '75'); });
+            data.estanciasOrientativas.forEach(e => { agregarEstanciaOrientativaConDatos(e.planta ?? 'BAJA', e.nombre ?? '', e.m2 ?? '', e.densidad ?? '100', e.tipoFolio ?? '75'); });
         }
 
         verificarAclaracion();
@@ -933,18 +934,19 @@
     }
 
     function agregarEstanciaOrientativa() {
-        agregarEstanciaOrientativaConDatos("", "", "100", "75");
+        agregarEstanciaOrientativaConDatos("BAJA", "", "", "100", "75");
         guardarEstadoLocal();
     }
 
-    function agregarEstanciaOrientativaConDatos(nombreVal, m2Val, densidadVal, tipoFolioVal) {
+    function agregarEstanciaOrientativaConDatos(plantaVal, nombreVal, m2Val, densidadVal, tipoFolioVal) {
         estanciaOrientativaCount++;
         const id = estanciaOrientativaCount;
         const div = document.createElement('div');
         div.className = 'orientativa-estancia-box';
         div.id = `orientativa-${id}`;
         div.innerHTML = `
-            <div style="display: grid; grid-template-columns: 1.5fr 100px 110px 140px auto; gap: 10px; align-items: end;">
+            <div style="display: grid; grid-template-columns: 90px 1.5fr 100px 110px 140px auto; gap: 10px; align-items: end;">
+                <div class="form-group"><label>Planta</label><input type="text" class="or-planta" placeholder="Ej. 0, -1, ALTA" value="${plantaVal}" oninput="guardarEstadoLocal();"></div>
                 <div class="form-group"><label>Estancia</label><input type="text" class="or-nombre" placeholder="Ej. SALÓN ORIENTATIVO" value="${nombreVal}" oninput="guardarEstadoLocal();"></div>
                 <div class="form-group"><label>m² a calefactar</label><input type="number" step="0.01" class="or-m2" placeholder="0.00" value="${m2Val}" oninput="calcularEstanciaOrientativa(${id}); guardarEstadoLocal();"></div>
                 <div class="form-group"><label>Densidad (W/m²)</label><input type="number" class="or-densidad" placeholder="100" value="${densidadVal}" oninput="calcularEstanciaOrientativa(${id}); guardarEstadoLocal();"></div>
@@ -1058,10 +1060,11 @@
 
         const estanciasOrientativasDOM = document.querySelectorAll('.orientativa-estancia-box');
         if (estanciasOrientativasDOM.length > 0) {
-            const plantaOrName = "ESTUDIO ORIENTATIVO";
-            if (!mapPlantas.has(plantaOrName)) mapPlantas.set(plantaOrName, []);
-            
             estanciasOrientativasDOM.forEach((est, index) => {
+                const plantaVal = (est.querySelector('.or-planta').value || '').trim() || 'BAJA';
+                const plantaOrName = "ESTUDIO ORIENTATIVO - " + plantaVal;
+                if (!mapPlantas.has(plantaOrName)) mapPlantas.set(plantaOrName, []);
+
                 const nombre = est.querySelector('.or-nombre').value.trim() || `HUECO ORIENTATIVO ${index + 1}`;
                 const m2 = parseFloat(est.querySelector('.or-m2').value) || 0;
                 const densidad = parseFloat(est.querySelector('.or-densidad').value) || 100;
