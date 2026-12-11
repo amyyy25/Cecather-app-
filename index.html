@@ -124,6 +124,11 @@
         .estancia-head-stats { font-size: 11.5px; font-weight: 600; color: var(--text-muted); margin-left: auto; text-align: right; white-space: nowrap; }
         .estancia-tubo-pill { font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 999px; background: #FEE2E2; color: #B91C1C; flex-shrink: 0; }
         .estancia-destacada { box-shadow: 0 0 0 3px rgba(238,182,49,0.55), 0 6px 20px rgba(0,0,0,0.10) !important; }
+        .estancia-activa-label { display: flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 800; color: var(--text-muted); cursor: pointer; flex-shrink: 0; }
+        .estancia-activa-label input { width: auto; cursor: pointer; }
+        .estancia-desactivada .estancia-cuerpo { opacity: 0.4; }
+        .estancia-desactivada .estancia-nombre-resumen { text-decoration: line-through; opacity: 0.55; }
+        .orientativa-desactivada { opacity: 0.5; }
         .orientativa-estancia-box { background: var(--white-pure); }
         .folio-row { transition: border-color 0.15s ease; }
         .folio-row:hover { border-color: var(--yellow-brand); }
@@ -601,7 +606,8 @@
         const estanciasDOM = document.querySelectorAll('.estancia-box');
         estanciasDOM.forEach(est => {
             const planta = est.querySelector('.est-planta').value, nombre = est.querySelector('.est-nombre').value,
-                  m2 = est.querySelector('.est-m2').value, conTubo = est.querySelector('.est-contubo').checked;
+                  m2 = est.querySelector('.est-m2').value, conTubo = est.querySelector('.est-contubo').checked,
+                  activa = est.querySelector('.est-activa').checked;
             const foliosArr = [];
             const foliosDOM = est.querySelectorAll('.folio-row');
             foliosDOM.forEach(fol => {
@@ -611,7 +617,7 @@
                     obs: fol.querySelector('.fol-obs') ? fol.querySelector('.fol-obs').value : ''
                 });
             });
-            proyectoData.estancias.push({ planta, nombre, m2, conTubo, folios: foliosArr });
+            proyectoData.estancias.push({ planta, nombre, m2, conTubo, activa, folios: foliosArr });
         });
 
         const estOrientativasDOM = document.querySelectorAll('.orientativa-estancia-box');
@@ -621,7 +627,8 @@
             const m2 = est.querySelector('.or-m2').value;
             const densidad = est.querySelector('.or-densidad').value;
             const tipoFolio = est.querySelector('.or-tipo-folio').value;
-            proyectoData.estanciasOrientativas.push({ planta, nombre, m2, densidad, tipoFolio });
+            const activa = est.querySelector('.or-activa').checked;
+            proyectoData.estanciasOrientativas.push({ planta, nombre, m2, densidad, tipoFolio, activa });
         });
 
         return proyectoData;
@@ -646,12 +653,12 @@
         
         const contenedor = document.getElementById('estancias-container'); contenedor.innerHTML = ''; estanciaCount = 0;
         if (Array.isArray(data.estancias) && data.estancias.length > 0) {
-            data.estancias.forEach(e => { agregarEstanciaConDatos(e.planta ?? 'BAJA', e.nombre ?? '', e.m2 ?? '', e.conTubo === true, Array.isArray(e.folios) ? e.folios : []); });
+            data.estancias.forEach(e => { agregarEstanciaConDatos(e.planta ?? 'BAJA', e.nombre ?? '', e.m2 ?? '', e.conTubo === true, Array.isArray(e.folios) ? e.folios : [], e.activa !== false); });
         } else { agregarEstanciaConDatos("BAJA", "", "", false, []); }
 
         const contenedorOr = document.getElementById('estancias-orientativo-container'); contenedorOr.innerHTML = ''; estanciaOrientativaCount = 0;
         if (Array.isArray(data.estanciasOrientativas) && data.estanciasOrientativas.length > 0) {
-            data.estanciasOrientativas.forEach(e => { agregarEstanciaOrientativaConDatos(e.planta ?? 'BAJA', e.nombre ?? '', e.m2 ?? '', e.densidad ?? '100', e.tipoFolio ?? '75'); });
+            data.estanciasOrientativas.forEach(e => { agregarEstanciaOrientativaConDatos(e.planta ?? 'BAJA', e.nombre ?? '', e.m2 ?? '', e.densidad ?? '100', e.tipoFolio ?? '75', e.activa !== false); });
         }
 
         verificarAclaracion();
@@ -736,10 +743,11 @@
 
     function calcularTotalesProyectoSilencioso(data) {
         let totalM2 = 0, totalWCol = 0, ml75 = 0, ml116 = 0, ml150 = 0, totalML = 0, udFolio = 0;
-        let cronos = (data.estancias ? data.estancias.length : 0) + (data.estanciasOrientativas ? data.estanciasOrientativas.length : 0);
+        let cronos = (data.estancias ? data.estancias.filter(e => e.activa !== false).length : 0) + (data.estanciasOrientativas ? data.estanciasOrientativas.filter(e => e.activa !== false).length : 0);
         
         if (data.estancias) {
             data.estancias.forEach(est => {
+                if (est.activa === false) return;
                 totalM2 += parseFloat(est.m2) || 0;
                 if (est.folios) {
                     est.folios.forEach(fol => {
@@ -753,6 +761,7 @@
 
         if (data.estanciasOrientativas) {
             data.estanciasOrientativas.forEach(est => {
+                if (est.activa === false) return;
                 const m2 = parseFloat(est.m2) || 0;
                 const dens = parseFloat(est.densidad) || 100;
                 const tipoFolio = parseInt(est.tipoFolio) || 75;
@@ -802,6 +811,8 @@
     }
 
     function toggleEstancia(id) { const est = document.getElementById(`estancia-${id}`); if (est) est.classList.toggle('estancia-colapsada'); }
+    function alternarActivaEstancia(id) { actualizarResumenEstancia(id); generarTodo(); }
+    function alternarActivaOrientativa(id) { const est = document.getElementById(`orientativa-${id}`); if (est) est.classList.toggle('orientativa-desactivada', !est.querySelector('.or-activa').checked); generarTodo(); }
     function plegarTodasEstancias() { document.querySelectorAll('.estancia-box').forEach(e => e.classList.add('estancia-colapsada')); }
     function desplegarTodasEstancias() { document.querySelectorAll('.estancia-box').forEach(e => e.classList.remove('estancia-colapsada')); }
 
@@ -824,6 +835,8 @@
         const conTubo = est.querySelector('.est-contubo').checked;
         tuboEl.textContent = conTubo ? 'CON TUBO' : '';
         tuboEl.style.display = conTubo ? '' : 'none';
+        const activaEl = est.querySelector('.est-activa');
+        est.classList.toggle('estancia-desactivada', !!(activaEl && !activaEl.checked));
         actualizarIndiceEstancias();
     }
 
@@ -879,7 +892,7 @@
     function actualizarBarraResumen() {
         const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
         set('barra-titulo', (document.getElementById('titulo').value || '—').toUpperCase());
-        set('barra-estancias', document.querySelectorAll('#estancias-container .estancia-box').length);
+        set('barra-estancias', document.querySelectorAll('#estancias-container .estancia-box .est-activa:checked').length);
         const m2 = document.getElementById('res-m2-totales'); set('barra-m2', m2 ? m2.innerText : '0,00');
         const pot = document.getElementById('res-pot-total'); set('barra-potencia', pot ? `${pot.innerText} W` : '0 W');
         const fol = document.getElementById('res-udes-folio'); set('barra-folios', fol ? fol.innerText : '0');
@@ -887,7 +900,7 @@
 
     function agregarEstancia() { agregarEstanciaConDatos("BAJA", "", "", false, []); guardarEstadoLocal(); }
 
-    function agregarEstanciaConDatos(plantaVal, nombreVal, m2Val, conTuboVal, foliosArr) {
+    function agregarEstanciaConDatos(plantaVal, nombreVal, m2Val, conTuboVal, foliosArr, activaVal = true) {
         estanciaCount++; const id = estanciaCount; const div = document.createElement('div'); div.className = 'estancia-box'; div.id = `estancia-${id}`;
         div.innerHTML = `
             <div class="estancia-head" onclick="toggleEstancia(${id})" title="Plegar / desplegar">
@@ -897,6 +910,7 @@
                 <span class="estancia-planta-pill" id="est-planta-resumen-${id}"></span>
                 <span class="estancia-head-stats" id="est-stats-${id}"></span>
                 <span class="estancia-tubo-pill" id="est-tubo-resumen-${id}"></span>
+                <label class="estancia-activa-label" onclick="event.stopPropagation()" title="Si está desactivada, no cuenta en el presupuesto ni en las hojas"><input type="checkbox" class="est-activa" ${activaVal ? 'checked' : ''} onchange="alternarActivaEstancia(${id});"> Activa</label>
             </div>
             <div class="estancia-cuerpo">
             <div style="display: grid; grid-template-columns: 120px 1fr 140px 140px; gap: 10px; margin-bottom: 8px; align-items: end;">
@@ -938,19 +952,20 @@
         guardarEstadoLocal();
     }
 
-    function agregarEstanciaOrientativaConDatos(plantaVal, nombreVal, m2Val, densidadVal, tipoFolioVal) {
+    function agregarEstanciaOrientativaConDatos(plantaVal, nombreVal, m2Val, densidadVal, tipoFolioVal, activaVal = true) {
         estanciaOrientativaCount++;
         const id = estanciaOrientativaCount;
         const div = document.createElement('div');
-        div.className = 'orientativa-estancia-box';
+        div.className = 'orientativa-estancia-box' + (activaVal ? '' : ' orientativa-desactivada');
         div.id = `orientativa-${id}`;
         div.innerHTML = `
-            <div style="display: grid; grid-template-columns: 90px 1.5fr 100px 110px 140px auto; gap: 10px; align-items: end;">
+            <div style="display: grid; grid-template-columns: 90px 1.5fr 100px 110px 140px auto auto; gap: 10px; align-items: end;">
                 <div class="form-group"><label>Planta</label><input type="text" class="or-planta" placeholder="Ej. 0, -1, ALTA" value="${plantaVal}" oninput="guardarEstadoLocal();"></div>
                 <div class="form-group"><label>Estancia</label><input type="text" class="or-nombre" placeholder="Ej. SALÓN ORIENTATIVO" value="${nombreVal}" oninput="guardarEstadoLocal();"></div>
                 <div class="form-group"><label>m² a calefactar</label><input type="number" step="0.01" class="or-m2" placeholder="0.00" value="${m2Val}" oninput="calcularEstanciaOrientativa(${id}); guardarEstadoLocal();"></div>
                 <div class="form-group"><label>Densidad (W/m²)</label><input type="number" class="or-densidad" placeholder="100" value="${densidadVal}" oninput="calcularEstanciaOrientativa(${id}); guardarEstadoLocal();"></div>
                 <div class="form-group"><label>Tipo de Folio</label><select class="or-tipo-folio" onchange="calcularEstanciaOrientativa(${id}); guardarEstadoLocal();"><option value="75" ${tipoFolioVal == 75 ? 'selected' : ''}>75 W</option><option value="116" ${tipoFolioVal == 116 ? 'selected' : ''}>116 W</option><option value="150" ${tipoFolioVal == 150 ? 'selected' : ''}>150 W</option></select></div>
+                <label class="estancia-activa-label" title="Si está desactivada, no cuenta en el presupuesto ni en las hojas"><input type="checkbox" class="or-activa" ${activaVal ? 'checked' : ''} onchange="alternarActivaOrientativa(${id});"> Activa</label>
                 <button class="btn btn-danger" onclick="document.getElementById('orientativa-${id}').remove(); guardarEstadoLocal(); generarTodo();">✕</button>
             </div>
             <div class="live-stats" style="margin-top: 10px; margin-bottom: 0;">
@@ -1047,6 +1062,7 @@
         let hayTuboEnProyecto = false;
 
         estanciasDOM.forEach((est, index) => {
+            if (!est.querySelector('.est-activa').checked) return;
             const plantaVal = est.querySelector('.est-planta').value.trim() || 'BAJA';
             const conTuboVal = est.querySelector('.est-contubo').checked;
             if (conTuboVal) hayTuboEnProyecto = true;
@@ -1061,6 +1077,7 @@
         const estanciasOrientativasDOM = document.querySelectorAll('.orientativa-estancia-box');
         if (estanciasOrientativasDOM.length > 0) {
             estanciasOrientativasDOM.forEach((est, index) => {
+                if (!est.querySelector('.or-activa').checked) return;
                 const plantaVal = (est.querySelector('.or-planta').value || '').trim() || 'BAJA';
                 const plantaOrName = "ESTUDIO ORIENTATIVO - " + plantaVal;
                 if (!mapPlantas.has(plantaOrName)) mapPlantas.set(plantaOrName, []);
@@ -1179,7 +1196,7 @@
 
         document.getElementById('tab-taller').innerHTML = htmlTallerCompleto;
 
-        const totalCronosCount = estanciasDOM.length + estanciasOrientativasDOM.length;
+        const totalCronosCount = document.querySelectorAll('.estancia-box .est-activa:checked').length + document.querySelectorAll('.orientativa-estancia-box .or-activa:checked').length;
         const densMediaGlobal = totalM2 > 0 ? Math.round(totalWCol / totalM2) : 0;
         htmlResumen += `<tr class="total-excel-row"><td colspan="2" style="text-align: left;">TOTALES</td><td>${formatearDecimal(totalM2)}</td><td>${formatearDecimal(totalM2Banos)}</td><td>${formatearNumero(densMediaGlobal)}</td><td class="txt-75">${totalW75 > 0 ? formatearNumero(totalW75) : ''}</td><td class="txt-116">${totalW116 > 0 ? formatearNumero(totalW116) : ''}</td><td class="txt-150">${totalW150 > 0 ? formatearNumero(totalW150) : ''}</td><td>${formatearNumero(totalWCol)}</td><td>${totalCronosCount}</td></tr>`;
         document.getElementById('tabla-resumen-body').innerHTML = htmlResumen;
@@ -1194,7 +1211,7 @@
         const plasticoCub = Math.round(totalM2 * 1.3); document.getElementById('res-plastico-cub').innerText = formatearNumero(plasticoCub);
         
         const totalFoliosCountGlobal = globalFolioNumTotal - 1; 
-        if (estanciasOrientativasDOM.length > 0) {
+        if (document.querySelectorAll('.orientativa-estancia-box .or-activa:checked').length > 0) {
             document.getElementById('res-udes-folio').innerText = "";
         } else {
             document.getElementById('res-udes-folio').innerText = totalFoliosCountGlobal;
