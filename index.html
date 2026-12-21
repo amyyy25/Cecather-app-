@@ -607,7 +607,8 @@
         estanciasDOM.forEach(est => {
             const planta = est.querySelector('.est-planta').value, nombre = est.querySelector('.est-nombre').value,
                   m2 = est.querySelector('.est-m2').value, conTubo = est.querySelector('.est-contubo').checked,
-                  activa = est.querySelector('.est-activa').checked;
+                  activa = est.querySelector('.est-activa').checked,
+                  tipoFolioEstancia = est.querySelector('.est-tipo-folio') ? est.querySelector('.est-tipo-folio').value : '';
             const foliosArr = [];
             const foliosDOM = est.querySelectorAll('.folio-row');
             foliosDOM.forEach(fol => {
@@ -617,7 +618,7 @@
                     obs: fol.querySelector('.fol-obs') ? fol.querySelector('.fol-obs').value : ''
                 });
             });
-            proyectoData.estancias.push({ planta, nombre, m2, conTubo, activa, folios: foliosArr });
+            proyectoData.estancias.push({ planta, nombre, m2, conTubo, activa, tipoFolioEstancia, folios: foliosArr });
         });
 
         const estOrientativasDOM = document.querySelectorAll('.orientativa-estancia-box');
@@ -653,7 +654,7 @@
         
         const contenedor = document.getElementById('estancias-container'); contenedor.innerHTML = ''; estanciaCount = 0;
         if (Array.isArray(data.estancias) && data.estancias.length > 0) {
-            data.estancias.forEach(e => { agregarEstanciaConDatos(e.planta ?? 'BAJA', e.nombre ?? '', e.m2 ?? '', e.conTubo === true, Array.isArray(e.folios) ? e.folios : [], e.activa !== false); });
+            data.estancias.forEach(e => { agregarEstanciaConDatos(e.planta ?? 'BAJA', e.nombre ?? '', e.m2 ?? '', e.conTubo === true, Array.isArray(e.folios) ? e.folios : [], e.activa !== false, e.tipoFolioEstancia ?? ''); });
         } else { agregarEstanciaConDatos("BAJA", "", "", false, []); }
 
         const contenedorOr = document.getElementById('estancias-orientativo-container'); contenedorOr.innerHTML = ''; estanciaOrientativaCount = 0;
@@ -786,7 +787,47 @@
     }
 
     function reordenarTodosLosFolios() {
-        document.querySelectorAll('.estancia-box').forEach(est => { est.querySelectorAll('.folio-row').forEach(folio => { const badge = folio.querySelector('.folio-badge'); if (badge) badge.innerText = `Folio`; }); });
+        // Numeración igual que en la Hoja de Taller: por planta (en el orden en que
+        // aparecen las plantas), solo estancias activas, empezando en 1 en cada planta.
+        const contadores = new Map();
+        const estancias = Array.from(document.querySelectorAll('#estancias-container .estancia-box'));
+        const plantasEnOrden = [];
+        estancias.forEach(est => {
+            if (!est.querySelector('.est-activa').checked) return;
+            const planta = est.querySelector('.est-planta').value.trim() || 'BAJA';
+            if (!plantasEnOrden.includes(planta)) plantasEnOrden.push(planta);
+        });
+        plantasEnOrden.forEach(planta => {
+            contadores.set(planta, 1);
+            estancias.forEach(est => {
+                if (!est.querySelector('.est-activa').checked) return;
+                if ((est.querySelector('.est-planta').value.trim() || 'BAJA') !== planta) return;
+                est.querySelectorAll('.folio-row').forEach(folio => {
+                    const badge = folio.querySelector('.folio-badge');
+                    if (badge) badge.innerText = `Folio ${contadores.get(planta)}`;
+                    contadores.set(planta, contadores.get(planta) + 1);
+                });
+            });
+        });
+        estancias.forEach(est => {
+            if (est.querySelector('.est-activa').checked) return;
+            est.querySelectorAll('.folio-row').forEach(folio => { const badge = folio.querySelector('.folio-badge'); if (badge) badge.innerText = 'Folio –'; });
+        });
+    }
+
+    function aplicarTipoFolioEstancia(id) {
+        const est = document.getElementById(`estancia-${id}`); if (!est) return;
+        const tipo = est.querySelector('.est-tipo-folio').value;
+        if (!tipo) return;
+        est.querySelectorAll('.folio-row .fol-tipo').forEach(sel => { sel.value = tipo; cambiarColorTipo(sel); });
+        calcularEstancia(id);
+    }
+
+    function sincronizarTipoFolioEstancia(id) {
+        const est = document.getElementById(`estancia-${id}`); if (!est) return;
+        const selector = est.querySelector('.est-tipo-folio'); if (!selector) return;
+        const tipos = Array.from(est.querySelectorAll('.folio-row .fol-tipo')).map(sel => sel.value);
+        selector.value = (tipos.length > 0 && tipos.every(t => t === tipos[0])) ? tipos[0] : '';
     }
 
     function escaparHtml(texto) { return String(texto ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
@@ -807,11 +848,11 @@
         const contenedor = document.getElementById('estancias-container'); if (!contenedor) return;
         if (direccion < 0) { const anterior = div.previousElementSibling; if (anterior) contenedor.insertBefore(div, anterior); }
         else { const siguiente = div.nextElementSibling; if (siguiente) contenedor.insertBefore(siguiente, div); }
-        guardarEstadoLocal(); generarTodo(); renumerarEstancias();
+        guardarEstadoLocal(); reordenarTodosLosFolios(); generarTodo(); renumerarEstancias();
     }
 
     function toggleEstancia(id) { const est = document.getElementById(`estancia-${id}`); if (est) est.classList.toggle('estancia-colapsada'); }
-    function alternarActivaEstancia(id) { actualizarResumenEstancia(id); generarTodo(); }
+    function alternarActivaEstancia(id) { actualizarResumenEstancia(id); reordenarTodosLosFolios(); generarTodo(); }
     function alternarActivaOrientativa(id) { const est = document.getElementById(`orientativa-${id}`); if (est) est.classList.toggle('orientativa-desactivada', !est.querySelector('.or-activa').checked); generarTodo(); }
     function plegarTodasEstancias() { document.querySelectorAll('.estancia-box').forEach(e => e.classList.add('estancia-colapsada')); }
     function desplegarTodasEstancias() { document.querySelectorAll('.estancia-box').forEach(e => e.classList.remove('estancia-colapsada')); }
@@ -900,7 +941,7 @@
 
     function agregarEstancia() { agregarEstanciaConDatos("BAJA", "", "", false, []); guardarEstadoLocal(); }
 
-    function agregarEstanciaConDatos(plantaVal, nombreVal, m2Val, conTuboVal, foliosArr, activaVal = true) {
+    function agregarEstanciaConDatos(plantaVal, nombreVal, m2Val, conTuboVal, foliosArr, activaVal = true, tipoFolioEstanciaVal = '') {
         estanciaCount++; const id = estanciaCount; const div = document.createElement('div'); div.className = 'estancia-box'; div.id = `estancia-${id}`;
         div.innerHTML = `
             <div class="estancia-head" onclick="toggleEstancia(${id})" title="Plegar / desplegar">
@@ -914,7 +955,7 @@
             </div>
             <div class="estancia-cuerpo">
             <div style="display: grid; grid-template-columns: 120px 1fr 140px 140px; gap: 10px; margin-bottom: 8px; align-items: end;">
-                <div class="form-group"><label>Planta</label><input type="text" class="est-planta" placeholder="Ej. 0, -1, ALTA" value="${plantaVal}" oninput="actualizarResumenEstancia(${id}); guardarEstadoLocal();"></div>
+                <div class="form-group"><label>Planta</label><input type="text" class="est-planta" placeholder="Ej. 0, -1, ALTA" value="${plantaVal}" oninput="actualizarResumenEstancia(${id}); reordenarTodosLosFolios(); guardarEstadoLocal();"></div>
                 <div class="form-group"><label>Nombre del Hueco / Estancia</label><input type="text" class="est-nombre" placeholder="Ej. PASILLO, SALÓN..." value="${nombreVal}" oninput="calcularEstancia(${id}); guardarEstadoLocal();"></div>
                 <div class="form-group"><label>Superficie (m²)</label><input type="number" step="0.01" class="est-m2" placeholder="0.00" value="${m2Val}" oninput="calcularEstancia(${id}); guardarEstadoLocal();"></div>
                 <div class="form-group" style="justify-content: center; height: 100%;">
@@ -929,7 +970,17 @@
                 <div class="stat-badge">Potencia colocada: <strong id="live-wcol-${id}">0</strong> W</div>
             </div>
             <div>
-                <label style="margin-bottom: 6px; display:block;">Desglose de Folios Radiantes</label>
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px;">
+                    <label style="margin: 0;">Desglose de Folios Radiantes</label>
+                    <label style="display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 800; color: var(--text-muted); margin: 0;">Toda la estancia:
+                        <select class="est-tipo-folio" style="width: auto; padding: 4px 6px; font-size: 11px;" onchange="aplicarTipoFolioEstancia(${id}); guardarEstadoLocal();" title="Marca un tipo para poner todos los folios de esta estancia de ese tipo">
+                            <option value="" ${!tipoFolioEstanciaVal ? 'selected' : ''}>Por folio</option>
+                            <option value="75" class="txt-75" ${tipoFolioEstanciaVal == 75 ? 'selected' : ''}>75 W/ML</option>
+                            <option value="116" class="txt-116" ${tipoFolioEstanciaVal == 116 ? 'selected' : ''}>116 W/ML</option>
+                            <option value="150" class="txt-150" ${tipoFolioEstanciaVal == 150 ? 'selected' : ''}>150 W/ML</option>
+                        </select>
+                    </label>
+                </div>
                 <div id="folios-container-${id}"></div>
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px; gap: 8px; flex-wrap: wrap;">
                     <button class="btn btn-outline" style="padding: 4px 8px; font-size: 11px;" onclick="agregarFolio(${id}); guardarEstadoLocal();">+ Añadir Folio</button>
@@ -944,6 +995,8 @@
         `;
         document.getElementById('estancias-container').appendChild(div);
         if (Array.isArray(foliosArr) && foliosArr.length > 0) { foliosArr.forEach(f => { agregarFolio(id, f.ml ?? "", f.tipo ?? 75, f.wcal ?? "", f.cable ?? "", false, f.obs ?? (conTuboVal ? "CON TUBO" : "")); }); } else { agregarFolio(id, "", 75, "", "", false); }
+        if (!tipoFolioEstanciaVal) sincronizarTipoFolioEstancia(id);
+        reordenarTodosLosFolios();
         renumerarEstancias();
     }
 
@@ -1004,6 +1057,9 @@
     }
 
     function agregarFolio(estanciaId, mlVal = "", tipoVal = 75, wcalVal = "", cableVal = "", guardar = true, obsVal = "") {
+        const estanciaEl = document.getElementById(`estancia-${estanciaId}`);
+        const tipoEstancia = estanciaEl && estanciaEl.querySelector('.est-tipo-folio') ? estanciaEl.querySelector('.est-tipo-folio').value : '';
+        if (guardar && tipoEstancia) tipoVal = tipoEstancia;
         const container = document.getElementById(`folios-container-${estanciaId}`); const folioDiv = document.createElement('div'); folioDiv.className = 'folio-row';
         folioDiv.innerHTML = `
             <div class="folio-badge">Folio</div>
@@ -1011,9 +1067,9 @@
             <div class="form-group"><label style="font-size:9px;">Módulos</label><input type="number" class="fol-mod" placeholder="Módulos" readonly style="background:#E2E8F0; text-align:center; font-weight:bold;"></div>
             <div class="form-group"><label style="font-size:9px;">W. CAL.</label><input type="text" class="fol-wcal" placeholder="Opcional" value="${wcalVal}" oninput="guardarEstadoLocal()"></div>
             <div class="form-group"><label style="font-size:9px;">CABLE</label><input type="text" class="fol-cable" placeholder="Ej. 3M..." value="${cableVal}" oninput="guardarEstadoLocal()"></div>
-            <div class="form-group"><label style="font-size:9px;">Potencia W/ML</label><select class="fol-tipo txt-${tipoVal}" onchange="cambiarColorTipo(this); calcularEstancia(${estanciaId}); guardarEstadoLocal();"><option value="75" class="txt-75" ${tipoVal == 75 ? 'selected' : ''}>75 W/ML</option><option value="116" class="txt-116" ${tipoVal == 116 ? 'selected' : ''}>116 W/ML</option><option value="150" class="txt-150" ${tipoVal == 150 ? 'selected' : ''}>150 W/ML</option></select></div>
+            <div class="form-group"><label style="font-size:9px;">Potencia W/ML</label><select class="fol-tipo txt-${tipoVal}" onchange="cambiarColorTipo(this); sincronizarTipoFolioEstancia(${estanciaId}); calcularEstancia(${estanciaId}); guardarEstadoLocal();"><option value="75" class="txt-75" ${tipoVal == 75 ? 'selected' : ''}>75 W/ML</option><option value="116" class="txt-116" ${tipoVal == 116 ? 'selected' : ''}>116 W/ML</option><option value="150" class="txt-150" ${tipoVal == 150 ? 'selected' : ''}>150 W/ML</option></select></div>
             <div class="form-group"><label style="font-size:9px;">Observación</label><input type="text" class="fol-obs" placeholder="Ej. CON TUBO" value="${escaparHtml(obsVal)}" oninput="guardarEstadoLocal()"></div>
-            <button class="btn btn-danger" onclick="this.closest('.folio-row').remove(); reordenarTodosLosFolios(); calcularEstancia(${estanciaId}); renumerarEstancias(); guardarEstadoLocal();">✕</button>
+            <button class="btn btn-danger" onclick="this.closest('.folio-row').remove(); sincronizarTipoFolioEstancia(${estanciaId}); reordenarTodosLosFolios(); calcularEstancia(${estanciaId}); renumerarEstancias(); guardarEstadoLocal();">✕</button>
         `;
         container.appendChild(folioDiv); const inputMl = folioDiv.querySelector('.fol-ml'); if (mlVal !== "") { actualizarFolio(inputMl, estanciaId); }
         reordenarTodosLosFolios(); calcularEstancia(estanciaId); renumerarEstancias(); if (guardar) guardarEstadoLocal();
