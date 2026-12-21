@@ -132,6 +132,9 @@
         .orientativa-estancia-box { background: var(--white-pure); }
         .folio-row { transition: border-color 0.15s ease; }
         .folio-row:hover { border-color: var(--yellow-brand); }
+        .folio-badge { cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+        .folio-badge:active { cursor: grabbing; }
+        .folio-row.arrastrando { opacity: 0.45; outline: 2px dashed var(--yellow-brand); outline-offset: -2px; }
         @media (max-width: 900px) {
             .barra-resumen { gap: 12px; }
             .folio-row { grid-template-columns: 60px 1fr 1fr 1fr; }
@@ -830,6 +833,50 @@
         selector.value = (tipos.length > 0 && tipos.every(t => t === tipos[0])) ? tipos[0] : '';
     }
 
+    function idEstanciaDe(elemento) {
+        const est = elemento.closest('.estancia-box');
+        return est ? parseInt(est.id.replace('estancia-', ''), 10) : null;
+    }
+
+    function moverFolioA(fila, destino, antes) {
+        if (!fila || !destino || fila === destino) return;
+        if (antes) destino.parentNode.insertBefore(fila, destino);
+        else destino.parentNode.insertBefore(fila, destino.nextSibling);
+    }
+
+    function iniciarArrastreFolio(event) {
+        if (event.button !== undefined && event.button !== 0) return;
+        const fila = event.currentTarget.closest('.folio-row'); if (!fila) return;
+        event.preventDefault();
+        const origenId = idEstanciaDe(fila);
+        fila.classList.add('arrastrando');
+        const mover = (e) => {
+            const debajo = document.elementFromPoint(e.clientX, e.clientY);
+            if (!debajo) return;
+            const destino = debajo.closest('.folio-row');
+            if (destino && destino !== fila) {
+                const rect = destino.getBoundingClientRect();
+                moverFolioA(fila, destino, e.clientY < rect.top + rect.height / 2);
+                reordenarTodosLosFolios();
+                return;
+            }
+            const contenedor = debajo.closest('[id^="folios-container-"]');
+            if (contenedor && fila.parentNode !== contenedor) { contenedor.appendChild(fila); reordenarTodosLosFolios(); }
+        };
+        const soltar = () => {
+            document.removeEventListener('pointermove', mover);
+            document.removeEventListener('pointerup', soltar);
+            document.removeEventListener('pointercancel', soltar);
+            fila.classList.remove('arrastrando');
+            const destinoId = idEstanciaDe(fila);
+            [origenId, destinoId].forEach(id => { if (id !== null && !isNaN(id)) { sincronizarTipoFolioEstancia(id); calcularEstancia(id); } });
+            reordenarTodosLosFolios(); renumerarEstancias(); guardarEstadoLocal();
+        };
+        document.addEventListener('pointermove', mover);
+        document.addEventListener('pointerup', soltar);
+        document.addEventListener('pointercancel', soltar);
+    }
+
     function escaparHtml(texto) { return String(texto ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
 
     function aplicarConTuboEstancia(id) {
@@ -1062,14 +1109,14 @@
         if (guardar && tipoEstancia) tipoVal = tipoEstancia;
         const container = document.getElementById(`folios-container-${estanciaId}`); const folioDiv = document.createElement('div'); folioDiv.className = 'folio-row';
         folioDiv.innerHTML = `
-            <div class="folio-badge">Folio</div>
-            <div class="form-group"><label style="font-size:9px;">Metros (ML)</label><input type="number" step="0.25" class="fol-ml" placeholder="0.00" value="${mlVal}" oninput="actualizarFolio(this, ${estanciaId}); guardarEstadoLocal();"></div>
+            <div class="folio-badge" title="Mantén y arrastra para reubicar el folio" onpointerdown="iniciarArrastreFolio(event)">Folio</div>
+            <div class="form-group"><label style="font-size:9px;">Metros (ML)</label><input type="number" step="0.25" class="fol-ml" placeholder="0.00" value="${mlVal}" oninput="actualizarFolio(this, idEstanciaDe(this)); guardarEstadoLocal();"></div>
             <div class="form-group"><label style="font-size:9px;">Módulos</label><input type="number" class="fol-mod" placeholder="Módulos" readonly style="background:#E2E8F0; text-align:center; font-weight:bold;"></div>
             <div class="form-group"><label style="font-size:9px;">W. CAL.</label><input type="text" class="fol-wcal" placeholder="Opcional" value="${wcalVal}" oninput="guardarEstadoLocal()"></div>
             <div class="form-group"><label style="font-size:9px;">CABLE</label><input type="text" class="fol-cable" placeholder="Ej. 3M..." value="${cableVal}" oninput="guardarEstadoLocal()"></div>
-            <div class="form-group"><label style="font-size:9px;">Potencia W/ML</label><select class="fol-tipo txt-${tipoVal}" onchange="cambiarColorTipo(this); sincronizarTipoFolioEstancia(${estanciaId}); calcularEstancia(${estanciaId}); guardarEstadoLocal();"><option value="75" class="txt-75" ${tipoVal == 75 ? 'selected' : ''}>75 W/ML</option><option value="116" class="txt-116" ${tipoVal == 116 ? 'selected' : ''}>116 W/ML</option><option value="150" class="txt-150" ${tipoVal == 150 ? 'selected' : ''}>150 W/ML</option></select></div>
+            <div class="form-group"><label style="font-size:9px;">Potencia W/ML</label><select class="fol-tipo txt-${tipoVal}" onchange="cambiarColorTipo(this); sincronizarTipoFolioEstancia(idEstanciaDe(this)); calcularEstancia(idEstanciaDe(this)); guardarEstadoLocal();"><option value="75" class="txt-75" ${tipoVal == 75 ? 'selected' : ''}>75 W/ML</option><option value="116" class="txt-116" ${tipoVal == 116 ? 'selected' : ''}>116 W/ML</option><option value="150" class="txt-150" ${tipoVal == 150 ? 'selected' : ''}>150 W/ML</option></select></div>
             <div class="form-group"><label style="font-size:9px;">Observación</label><input type="text" class="fol-obs" placeholder="Ej. CON TUBO" value="${escaparHtml(obsVal)}" oninput="guardarEstadoLocal()"></div>
-            <button class="btn btn-danger" onclick="this.closest('.folio-row').remove(); sincronizarTipoFolioEstancia(${estanciaId}); reordenarTodosLosFolios(); calcularEstancia(${estanciaId}); renumerarEstancias(); guardarEstadoLocal();">✕</button>
+            <button class="btn btn-danger" onclick="const eid = idEstanciaDe(this); this.closest('.folio-row').remove(); sincronizarTipoFolioEstancia(eid); reordenarTodosLosFolios(); calcularEstancia(eid); renumerarEstancias(); guardarEstadoLocal();">✕</button>
         `;
         container.appendChild(folioDiv); const inputMl = folioDiv.querySelector('.fol-ml'); if (mlVal !== "") { actualizarFolio(inputMl, estanciaId); }
         reordenarTodosLosFolios(); calcularEstancia(estanciaId); renumerarEstancias(); if (guardar) guardarEstadoLocal();
