@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Generador de Proyectos - Grupo Cecather</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <style>
         :root {
@@ -47,9 +48,14 @@
         .cinta-botones { display: flex; gap: 4px; flex: 1; align-items: stretch; }
         .cinta-boton { border: 1px solid transparent; background: transparent; cursor: pointer; border-radius: 4px; padding: 6px 10px; min-width: 68px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11.5px; font-weight: 650; color: var(--text-dark); text-align: center; }
         .cinta-boton:hover { background: #FFF3D6; border-color: rgba(238,182,49,.65); }
-        .cinta-boton .icono { font-size: 23px; line-height: 1; }
+        .msr { font-family: 'Material Symbols Rounded'; font-weight: normal; font-style: normal; font-size: 24px; line-height: 1; letter-spacing: normal; text-transform: none; display: inline-block; white-space: nowrap; word-wrap: normal; direction: ltr; -webkit-font-smoothing: antialiased; font-variation-settings: 'FILL' 0, 'wght' 500, 'GRAD' 0, 'opsz' 24; vertical-align: middle; }
+        .cinta-boton .icono { font-size: 27px; line-height: 1; color: #3F3F3F; }
+        .menu-archivo-item .msr { font-size: 21px; color: #555555; }
+        .menu-archivo-item.activo .msr { color: #111111; }
+        .tab-button .msr, .btn .msr { font-size: 18px; vertical-align: -4px; margin-right: 5px; }
+        .card-title .msr { font-size: 21px; color: #7A5C00; }
         .cinta-boton-pequeno { flex-direction: row; min-width: 0; justify-content: flex-start; padding: 5px 9px; }
-        .cinta-boton-pequeno .icono { font-size: 15px; }
+        .cinta-boton-pequeno .icono { font-size: 19px; }
         .cinta-columna { display: flex; flex-direction: column; justify-content: center; gap: 2px; }
         .cinta-grupo-nombre { text-align: center; font-size: 10.5px; color: var(--text-muted); padding: 4px 0 3px; }
         .cinta-estado-archivo { font-size: 11.5px; font-weight: 700; color: var(--text-muted); white-space: nowrap; }
@@ -298,41 +304,41 @@
         <button class="cinta-pestana" data-cinta="orientativo" onclick="mostrarCinta('orientativo')">Orientativo</button>
         <button class="cinta-pestana" data-cinta="vistas" onclick="mostrarCinta('vistas')">Vistas</button>
         <button class="cinta-pestana" data-cinta="revision" onclick="mostrarCinta('revision')">Revisión</button>
-        <button class="cinta-plegar" id="cinta-plegar" onclick="alternarCinta()" title="Plegar / desplegar la cinta">⌃</button>
+        <button class="cinta-plegar msr" id="cinta-plegar" onclick="alternarCinta()" title="Plegar / desplegar la cinta">expand_less</button>
     </div>
 
     <div class="cinta-panel activo" data-panel-cinta="inicio">
         <div class="cinta-grupo">
             <div class="cinta-botones">
-                <button class="cinta-boton" onclick="guardarProyectoArchivo()" title="Guardar sobre el mismo archivo (Ctrl+S)"><span class="icono">💾</span>Guardar</button>
+                <button class="cinta-boton" onclick="guardarProyectoArchivo()" title="Guardar sobre el mismo archivo (Ctrl+S)"><span class="icono msr">save</span>Guardar</button>
                 <div class="cinta-columna">
-                    <button class="cinta-boton cinta-boton-pequeno" onclick="abrirProyectoArchivo()"><span class="icono">📂</span>Abrir</button>
-                    <button class="cinta-boton cinta-boton-pequeno" onclick="guardarProyectoComoArchivo()" title="Ctrl+Mayús+S"><span class="icono">💾</span>Guardar como</button>
-                    <button class="cinta-boton cinta-boton-pequeno" onclick="iniciarProyectoVacio()"><span class="icono">▱</span>Nuevo</button>
+                    <button class="cinta-boton cinta-boton-pequeno" onclick="abrirProyectoArchivo()"><span class="icono msr">folder_open</span>Abrir</button>
+                    <button class="cinta-boton cinta-boton-pequeno" onclick="guardarProyectoComoArchivo()" title="Ctrl+Mayús+S"><span class="icono msr">save_as</span>Guardar como</button>
+                    <button class="cinta-boton cinta-boton-pequeno" onclick="iniciarProyectoVacio()"><span class="icono msr">note_add</span>Nuevo</button>
                 </div>
             </div>
             <div class="cinta-grupo-nombre">Archivo</div>
         </div>
         <div class="cinta-grupo">
             <div class="cinta-botones">
-                <button class="cinta-boton" onclick="generarTodo()"><span class="icono">⚡</span>Calcular</button>
-                <button class="cinta-boton" onclick="imprimirConVerificacion()"><span class="icono">🖨️</span>Imprimir</button>
+                <button class="cinta-boton" onclick="generarTodo()"><span class="icono msr">calculate</span>Calcular</button>
+                <button class="cinta-boton" onclick="imprimirConVerificacion()"><span class="icono msr">print</span>Imprimir</button>
             </div>
             <div class="cinta-grupo-nombre">Proyecto</div>
         </div>
         <div class="cinta-grupo">
             <div class="cinta-botones">
-                <button class="cinta-boton" onclick="agregarEstancia(); guardarEstadoLocal(); irASeccion('seccion-estancias')"><span class="icono">＋</span>Estancia</button>
-                <button class="cinta-boton" onclick="agregarEstanciaOrientativa(); guardarEstadoLocal(); irASeccion('seccion-orientativo')"><span class="icono">◐</span>Orientativa</button>
+                <button class="cinta-boton" onclick="agregarEstancia(); guardarEstadoLocal(); irASeccion('seccion-estancias')"><span class="icono msr">meeting_room</span>Estancia</button>
+                <button class="cinta-boton" onclick="agregarEstanciaOrientativa(); guardarEstadoLocal(); irASeccion('seccion-orientativo')"><span class="icono msr">architecture</span>Orientativa</button>
             </div>
             <div class="cinta-grupo-nombre">Añadir</div>
         </div>
         <div class="cinta-grupo">
             <div class="cinta-botones">
-                <button class="cinta-boton" onclick="mostrarVista('tab-taller')"><span class="icono">📋</span>Taller</button>
-                <button class="cinta-boton" onclick="mostrarVista('tab-resumen')"><span class="icono">📊</span>Resumen</button>
-                <button class="cinta-boton" onclick="mostrarVista('tab-lista-talleres')"><span class="icono">📦</span>Lista</button>
-                <button class="cinta-boton" onclick="mostrarVista('tab-etiqueta-envio')"><span class="icono">🏷️</span>Etiqueta</button>
+                <button class="cinta-boton" onclick="mostrarVista('tab-taller')"><span class="icono msr">assignment</span>Taller</button>
+                <button class="cinta-boton" onclick="mostrarVista('tab-resumen')"><span class="icono msr">summarize</span>Resumen</button>
+                <button class="cinta-boton" onclick="mostrarVista('tab-lista-talleres')"><span class="icono msr">inventory_2</span>Lista</button>
+                <button class="cinta-boton" onclick="mostrarVista('tab-etiqueta-envio')"><span class="icono msr">label</span>Etiqueta</button>
             </div>
             <div class="cinta-grupo-nombre">Vistas</div>
         </div>
@@ -341,22 +347,22 @@
     <div class="cinta-panel" data-panel-cinta="estancias">
         <div class="cinta-grupo">
             <div class="cinta-botones">
-                <button class="cinta-boton" onclick="agregarEstancia(); guardarEstadoLocal(); irASeccion('seccion-estancias')"><span class="icono">＋</span>Nueva estancia</button>
-                <button class="cinta-boton" onclick="irASeccion('seccion-estancias','buscar-estancia')"><span class="icono">🔍</span>Buscar</button>
+                <button class="cinta-boton" onclick="agregarEstancia(); guardarEstadoLocal(); irASeccion('seccion-estancias')"><span class="icono msr">meeting_room</span>Nueva estancia</button>
+                <button class="cinta-boton" onclick="irASeccion('seccion-estancias','buscar-estancia')"><span class="icono msr">search</span>Buscar</button>
             </div>
             <div class="cinta-grupo-nombre">Estancias</div>
         </div>
         <div class="cinta-grupo">
             <div class="cinta-botones">
-                <button class="cinta-boton" onclick="plegarTodasEstancias()"><span class="icono">⌃</span>Plegar todas</button>
-                <button class="cinta-boton" onclick="desplegarTodasEstancias()"><span class="icono">⌄</span>Desplegar</button>
+                <button class="cinta-boton" onclick="plegarTodasEstancias()"><span class="icono msr">unfold_less</span>Plegar todas</button>
+                <button class="cinta-boton" onclick="desplegarTodasEstancias()"><span class="icono msr">unfold_more</span>Desplegar</button>
             </div>
             <div class="cinta-grupo-nombre">Vista del editor</div>
         </div>
         <div class="cinta-grupo">
             <div class="cinta-botones">
-                <button class="cinta-boton" onclick="generarTodo()"><span class="icono">⚡</span>Calcular</button>
-                <button class="cinta-boton" onclick="vaciarProyectoParaPlantilla()"><span class="icono">🧹</span>Plantilla vacía</button>
+                <button class="cinta-boton" onclick="generarTodo()"><span class="icono msr">calculate</span>Calcular</button>
+                <button class="cinta-boton" onclick="vaciarProyectoParaPlantilla()"><span class="icono msr">cleaning_services</span>Plantilla vacía</button>
             </div>
             <div class="cinta-grupo-nombre">Herramientas</div>
         </div>
@@ -365,9 +371,9 @@
     <div class="cinta-panel" data-panel-cinta="orientativo">
         <div class="cinta-grupo">
             <div class="cinta-botones">
-                <button class="cinta-boton" onclick="agregarEstanciaOrientativa(); guardarEstadoLocal(); irASeccion('seccion-orientativo')"><span class="icono">＋</span>Estancia orientativa</button>
-                <button class="cinta-boton" onclick="irASeccion('seccion-orientativo')"><span class="icono">◐</span>Ir al orientativo</button>
-                <button class="cinta-boton" onclick="generarTodo()"><span class="icono">⚡</span>Calcular</button>
+                <button class="cinta-boton" onclick="agregarEstanciaOrientativa(); guardarEstadoLocal(); irASeccion('seccion-orientativo')"><span class="icono msr">architecture</span>Estancia orientativa</button>
+                <button class="cinta-boton" onclick="irASeccion('seccion-orientativo')"><span class="icono msr">architecture</span>Ir al orientativo</button>
+                <button class="cinta-boton" onclick="generarTodo()"><span class="icono msr">calculate</span>Calcular</button>
             </div>
             <div class="cinta-grupo-nombre">Estudio orientativo</div>
         </div>
@@ -376,24 +382,24 @@
     <div class="cinta-panel" data-panel-cinta="vistas">
         <div class="cinta-grupo">
             <div class="cinta-botones">
-                <button class="cinta-boton" onclick="mostrarVista('tab-taller')"><span class="icono">📋</span>Hoja de taller</button>
-                <button class="cinta-boton" onclick="mostrarVista('tab-resumen')"><span class="icono">📊</span>Resumen</button>
-                <button class="cinta-boton" onclick="mostrarVista('tab-comparativa')"><span class="icono">🔄</span>Comparativa</button>
-                <button class="cinta-boton" onclick="mostrarVista('tab-lista-talleres')"><span class="icono">📦</span>Lista talleres</button>
-                <button class="cinta-boton" onclick="mostrarVista('tab-etiqueta-envio')"><span class="icono">🏷️</span>Etiqueta envío</button>
+                <button class="cinta-boton" onclick="mostrarVista('tab-taller')"><span class="icono msr">assignment</span>Hoja de taller</button>
+                <button class="cinta-boton" onclick="mostrarVista('tab-resumen')"><span class="icono msr">summarize</span>Resumen</button>
+                <button class="cinta-boton" onclick="mostrarVista('tab-comparativa')"><span class="icono msr">difference</span>Comparativa</button>
+                <button class="cinta-boton" onclick="mostrarVista('tab-lista-talleres')"><span class="icono msr">inventory_2</span>Lista talleres</button>
+                <button class="cinta-boton" onclick="mostrarVista('tab-etiqueta-envio')"><span class="icono msr">label</span>Etiqueta envío</button>
             </div>
             <div class="cinta-grupo-nombre">Documentos</div>
         </div>
         <div class="cinta-grupo">
             <div class="cinta-botones">
-                <button class="cinta-boton" onclick="generarTodo()"><span class="icono">⚡</span>Actualizar</button>
-                <button class="cinta-boton" onclick="imprimirConVerificacion()"><span class="icono">🖨️</span>Imprimir vista</button>
+                <button class="cinta-boton" onclick="generarTodo()"><span class="icono msr">calculate</span>Actualizar</button>
+                <button class="cinta-boton" onclick="imprimirConVerificacion()"><span class="icono msr">print</span>Imprimir vista</button>
             </div>
             <div class="cinta-grupo-nombre">Salida</div>
         </div>
         <div class="cinta-grupo">
             <div class="cinta-botones">
-                <button class="cinta-boton" onclick="volverEditor(); mostrarCinta('inicio')"><span class="icono">✎</span>Volver al editor</button>
+                <button class="cinta-boton" onclick="volverEditor(); mostrarCinta('inicio')"><span class="icono msr">edit_note</span>Volver al editor</button>
             </div>
             <div class="cinta-grupo-nombre">Editor</div>
         </div>
@@ -402,15 +408,15 @@
     <div class="cinta-panel" data-panel-cinta="revision">
         <div class="cinta-grupo">
             <div class="cinta-botones">
-                <button class="cinta-boton" onclick="mostrarVista('tab-comparativa'); document.getElementById('file-input-inicial').click()"><span class="icono">📥</span>Cargar estudio inicial</button>
-                <button class="cinta-boton" onclick="mostrarVista('tab-comparativa')"><span class="icono">🔄</span>Ver comparativa</button>
-                <button class="cinta-boton" onclick="limpiarEstudioInicial()"><span class="icono">🧹</span>Limpiar</button>
+                <button class="cinta-boton" onclick="mostrarVista('tab-comparativa'); document.getElementById('file-input-inicial').click()"><span class="icono msr">upload_file</span>Cargar estudio inicial</button>
+                <button class="cinta-boton" onclick="mostrarVista('tab-comparativa')"><span class="icono msr">difference</span>Ver comparativa</button>
+                <button class="cinta-boton" onclick="limpiarEstudioInicial()"><span class="icono msr">delete_sweep</span>Limpiar</button>
             </div>
             <div class="cinta-grupo-nombre">Comparativa de revisión</div>
         </div>
         <div class="cinta-grupo">
             <div class="cinta-botones">
-                <button class="cinta-boton" onclick="volverEditor(); mostrarCinta('inicio')"><span class="icono">✎</span>Volver al editor</button>
+                <button class="cinta-boton" onclick="volverEditor(); mostrarCinta('inicio')"><span class="icono msr">edit_note</span>Volver al editor</button>
             </div>
             <div class="cinta-grupo-nombre">Editor</div>
         </div>
@@ -419,17 +425,17 @@
 
 <div id="menu-archivo" class="menu-archivo no-print" aria-hidden="true">
     <aside class="menu-archivo-sidebar">
-        <button class="menu-archivo-volver" onclick="cerrarMenuArchivo()" title="Volver al proyecto" aria-label="Volver al proyecto">←</button>
-        <button class="menu-archivo-item activo" data-seccion-archivo="inicio" onclick="mostrarSeccionArchivo('inicio')">⌂ <span>Inicio</span></button>
-        <button class="menu-archivo-item" onclick="archivoNuevo()">▱ <span>Nuevo</span></button>
-        <button class="menu-archivo-item" onclick="archivoAbrir()">▭ <span>Abrir</span></button>
+        <button class="menu-archivo-volver" onclick="cerrarMenuArchivo()" title="Volver al proyecto" aria-label="Volver al proyecto"><span class="msr">arrow_back</span></button>
+        <button class="menu-archivo-item activo" data-seccion-archivo="inicio" onclick="mostrarSeccionArchivo('inicio')"><span class="msr">home</span> <span>Inicio</span></button>
+        <button class="menu-archivo-item" onclick="archivoNuevo()"><span class="msr">note_add</span> <span>Nuevo</span></button>
+        <button class="menu-archivo-item" onclick="archivoAbrir()"><span class="msr">folder_open</span> <span>Abrir</span></button>
         <div class="menu-archivo-separador"></div>
-        <button class="menu-archivo-item" data-seccion-archivo="informacion" onclick="mostrarSeccionArchivo('informacion')">ⓘ <span>Información</span></button>
-        <button class="menu-archivo-item" onclick="archivoGuardar()">▣ <span>Guardar</span></button>
-        <button class="menu-archivo-item" onclick="archivoGuardarComo()">▣ <span>Guardar como</span></button>
+        <button class="menu-archivo-item" data-seccion-archivo="informacion" onclick="mostrarSeccionArchivo('informacion')"><span class="msr">info</span> <span>Información</span></button>
+        <button class="menu-archivo-item" onclick="archivoGuardar()"><span class="msr">save</span> <span>Guardar</span></button>
+        <button class="menu-archivo-item" onclick="archivoGuardarComo()"><span class="msr">save_as</span> <span>Guardar como</span></button>
         <div class="menu-archivo-separador"></div>
-        <button class="menu-archivo-item" onclick="archivoImprimir()">⎙ <span>Imprimir</span></button>
-        <button class="menu-archivo-item" onclick="archivoCerrarProyecto()">× <span>Cerrar proyecto</span></button>
+        <button class="menu-archivo-item" onclick="archivoImprimir()"><span class="msr">print</span> <span>Imprimir</span></button>
+        <button class="menu-archivo-item" onclick="archivoCerrarProyecto()"><span class="msr">close</span> <span>Cerrar proyecto</span></button>
         <div class="menu-archivo-sidebar-pie">Grupo Cecather<br>Proyectos .json</div>
     </aside>
     <main class="menu-archivo-main">
@@ -437,7 +443,7 @@
             <h1>Inicio</h1>
             <h2>Nueva</h2>
             <button class="menu-archivo-nuevo" onclick="archivoNuevo()">
-                <div class="menu-archivo-hoja">＋</div>
+                <div class="menu-archivo-hoja"><span class="msr" style="font-size:52px;color:#7A5C00;">note_add</span></div>
                 Proyecto en blanco
             </button>
             <h2>Recientes</h2>
@@ -459,7 +465,7 @@
         <div class="barra-resumen-item"><span>m² totales</span><strong id="barra-m2">0,00</strong></div>
         <div class="barra-resumen-item"><span>Potencia total</span><strong id="barra-potencia">0 W</strong></div>
         <div class="barra-resumen-item"><span>Folios</span><strong id="barra-folios">0</strong></div>
-        <button class="btn btn-primary btn-mini" onclick="generarTodo()">⚡ Calcular</button>
+        <button class="btn btn-primary btn-mini" onclick="generarTodo()"><span class="msr">calculate</span>Calcular</button>
     </div>
 
     <div class="card no-print editor-seccion" id="seccion-configuracion" style="scroll-margin-top:190px;">
@@ -484,7 +490,7 @@
         </div>
         <div class="grid-4" style="margin-top: 10px; background: #f1f5f9; padding: 10px; border-radius: 6px;">
             <div class="form-group">
-                <label style="color: #000000; font-weight: 800;">📍 Selección de Ciudad</label>
+                <label style="color: #000000; font-weight: 800;"><span class="msr" style="font-size:18px;vertical-align:-4px;color:#7A5C00;">location_on</span> Selección de Ciudad</label>
                 <select id="select-ciudad" onchange="actualizarClimaCiudad(); guardarEstadoLocal();"></select>
             </div>
             <div class="form-group" id="grupo-input-manual-ciudad" style="display: none;">
@@ -557,20 +563,20 @@
 
     <!-- NUEVO APARTADO: ESTUDIO ORIENTATIVO -->
     <div class="card no-print editor-seccion" id="seccion-orientativo" style="border: 2px solid var(--yellow-brand); scroll-margin-top:190px;">
-        <div class="card-title" style="color: var(--black-main);">⚡ Nuevo Apartado: Estudio Orientativo (Simplificado)</div>
+        <div class="card-title" style="color: var(--black-main);"><span class="msr">architecture</span> Estudio Orientativo (Simplificado)</div>
         <p style="font-size: 11.5px; color: var(--text-muted); margin-bottom: 12px;">
             Versión simplificada del estudio definitivo sin plano ni distribución gráfica. Introduce estancias, superficie, densidad y tipo de folio para calcular automáticamente la potencia, m² reales y metros lineales (módulos de 0,25 m).
         </p>
         <div id="estancias-orientativo-container"></div>
         <div style="display: flex; gap: 10px; margin-top: 8px; flex-wrap: wrap;">
-            <button class="btn btn-primary" onclick="agregarEstanciaOrientativa(); guardarEstadoLocal();">+ Añadir Estancia (Orientativo)</button>
+            <button class="btn btn-primary" onclick="agregarEstanciaOrientativa(); guardarEstadoLocal();"><span class="msr">add</span>Añadir Estancia (Orientativo)</button>
         </div>
     </div>
 
     <div class="card no-print editor-seccion" id="seccion-estancias" style="scroll-margin-top:190px;">
         <div class="card-title">2. Estancias y Configuración de Folios (Definitivo)</div>
         <div class="estancias-toolbar no-print">
-            <input type="text" id="buscar-estancia" placeholder="🔍 Buscar estancia o planta…" oninput="filtrarEstancias()">
+            <input type="text" id="buscar-estancia" placeholder="Buscar estancia o planta…" oninput="filtrarEstancias()">
             <button class="btn btn-outline btn-mini" onclick="plegarTodasEstancias()">Plegar todas</button>
             <button class="btn btn-outline btn-mini" onclick="desplegarTodasEstancias()">Desplegar todas</button>
             <span class="estancias-count" id="estancias-count"></span>
@@ -579,20 +585,20 @@
         <div id="estancias-sin-resultados" class="estancias-sin-resultados" style="display:none;">Ninguna estancia coincide con la búsqueda.</div>
         <div id="estancias-container"></div>
         <div style="display: flex; gap: 10px; margin-top: 8px; flex-wrap: wrap;">
-            <button class="btn btn-outline" onclick="agregarEstancia(); guardarEstadoLocal();">+ Añadir Nueva Estancia</button>
-            <button class="btn btn-outline" onclick="vaciarProyectoParaPlantilla()" style="border-color: var(--danger-red); color: var(--danger-red);">🧹 Limpiar Todo (Crear Plantilla Vacía)</button>
-            <button class="btn btn-danger" onclick="resetearDatosLocalStorage()" style="padding: 8px 12px; font-size: 11px;">🗑️ Restaurar Datos Originales</button>
+            <button class="btn btn-outline" onclick="agregarEstancia(); guardarEstadoLocal();"><span class="msr">add</span>Añadir Nueva Estancia</button>
+            <button class="btn btn-outline" onclick="vaciarProyectoParaPlantilla()" style="border-color: var(--danger-red); color: var(--danger-red);"><span class="msr">cleaning_services</span>Limpiar Todo (Crear Plantilla Vacía)</button>
+            <button class="btn btn-danger" onclick="resetearDatosLocalStorage()" style="padding: 8px 12px; font-size: 11px;"><span class="msr">restart_alt</span>Restaurar Datos Originales</button>
         </div>
     </div>
 
     <input type="file" id="file-input" style="display: none;" accept=".json,application/json,text/json" onchange="importarProyectoArchivo(event)">
 
     <div class="tabs-nav no-print">
-        <button class="tab-button active" onclick="switchTab('tab-taller')">📋 HOJA DE TALLER (MONTAJE)</button>
-        <button class="tab-button" onclick="switchTab('tab-resumen')">📊 HOJA DE RESUMEN (ESTUDIO)</button>
-        <button class="tab-button" onclick="switchTab('tab-comparativa')">🔄 COMPARATIVA REVISIÓN</button>
-        <button class="tab-button" onclick="switchTab('tab-lista-talleres')">📦 LISTA DE TALLERES</button>
-        <button class="tab-button" onclick="switchTab('tab-etiqueta-envio')">🏷️ ETIQUETA DE ENVÍO</button>
+        <button class="tab-button active" onclick="switchTab('tab-taller')"><span class="msr">assignment</span>HOJA DE TALLER (MONTAJE)</button>
+        <button class="tab-button" onclick="switchTab('tab-resumen')"><span class="msr">summarize</span>HOJA DE RESUMEN (ESTUDIO)</button>
+        <button class="tab-button" onclick="switchTab('tab-comparativa')"><span class="msr">difference</span>COMPARATIVA REVISIÓN</button>
+        <button class="tab-button" onclick="switchTab('tab-lista-talleres')"><span class="msr">inventory_2</span>LISTA DE TALLERES</button>
+        <button class="tab-button" onclick="switchTab('tab-etiqueta-envio')"><span class="msr">label</span>ETIQUETA DE ENVÍO</button>
     </div>
 
     <div id="tab-taller" class="tab-content card active"></div>
@@ -707,7 +713,7 @@
             <div style="text-align: right; font-size: 12px; font-weight: 800; color: #000000; letter-spacing: 0.5px;">COMPARATIVA DE REVISIÓN</div>
         </div>
         <div class="actions-bar no-print" style="justify-content: flex-start; margin-bottom: 20px;">
-            <label class="btn btn-outline" style="cursor: pointer; margin-bottom: 0;" title="Carga el proyecto antiguo para enfrentarlo con los datos actuales">📥 Cargar Estudio Inicial (.json)<input type="file" id="file-input-inicial" style="display: none;" accept=".json,application/json,text/json" onchange="importarEstudioInicial(event)"></label>
+            <label class="btn btn-outline" style="cursor: pointer; margin-bottom: 0;" title="Carga el proyecto antiguo para enfrentarlo con los datos actuales"><span class="msr">upload_file</span>Cargar Estudio Inicial (.json)<input type="file" id="file-input-inicial" style="display: none;" accept=".json,application/json,text/json" onchange="importarEstudioInicial(event)"></label>
             <button class="btn btn-danger" onclick="limpiarEstudioInicial()">Limpiar Comparativa</button>
         </div>
         <div id="comparativa-container">
@@ -834,7 +840,7 @@
             });
             select.appendChild(optgroup);
         }
-        const optManual = document.createElement('option'); optManual.value = "MANUAL"; optManual.innerText = "⚙️ OTRA CIUDAD (MANUAL)"; select.appendChild(optManual);
+        const optManual = document.createElement('option'); optManual.value = "MANUAL"; optManual.innerText = "OTRA CIUDAD (MANUAL)"; select.appendChild(optManual);
     }
 
     function actualizarClimaCiudad() {
@@ -902,7 +908,7 @@
         const estado = document.getElementById('estado-archivo-proyecto');
         if (!estado) return;
         const nombre = nombreArchivoProyecto || 'Sin archivo';
-        estado.textContent = proyectoModificado ? `● ${nombre} · cambios sin guardar` : `📄 ${nombre}${nombreArchivoProyecto ? ' · guardado' : ''}`;
+        estado.textContent = proyectoModificado ? `● ${nombre} · cambios sin guardar` : `${nombre}${nombreArchivoProyecto ? ' · guardado' : ''}`;
         document.title = `${proyectoModificado ? '● ' : ''}${nombreArchivoProyecto || 'Proyecto nuevo'} · Cecather`;
         const tituloDocumento = document.getElementById('titulo-documento');
         if (tituloDocumento) tituloDocumento.textContent = document.title;
@@ -957,7 +963,7 @@
     function mostrarCinta(nombre) {
         if (['inicio', 'estancias', 'orientativo'].includes(nombre)) volverEditor();
         document.getElementById('cinta-opciones').classList.remove('plegada');
-        document.getElementById('cinta-plegar').textContent = '⌃';
+        document.getElementById('cinta-plegar').textContent = 'expand_less';
         document.querySelectorAll('[data-cinta]').forEach(btn => btn.classList.toggle('activa', btn.dataset.cinta === nombre));
         document.querySelectorAll('[data-panel-cinta]').forEach(panel => panel.classList.toggle('activo', panel.dataset.panelCinta === nombre));
     }
@@ -965,7 +971,7 @@
     function alternarCinta() {
         const cinta = document.getElementById('cinta-opciones');
         cinta.classList.toggle('plegada');
-        document.getElementById('cinta-plegar').textContent = cinta.classList.contains('plegada') ? '⌄' : '⌃';
+        document.getElementById('cinta-plegar').textContent = cinta.classList.contains('plegada') ? 'expand_more' : 'expand_less';
     }
 
     function irASeccion(idSeccion, idCampo) {
@@ -1544,7 +1550,7 @@
         estanciaCount++; const id = estanciaCount; const div = document.createElement('div'); div.className = 'estancia-box'; div.id = `estancia-${id}`;
         div.innerHTML = `
             <div class="estancia-head" onclick="toggleEstancia(${id})" title="Plegar / desplegar">
-                <span class="estancia-toggle">▾</span>
+                <span class="estancia-toggle msr">expand_more</span>
                 <span class="estancia-num" id="est-num-${id}">1</span>
                 <span class="estancia-nombre-resumen" id="est-nombre-resumen-${id}"></span>
                 <span class="estancia-planta-pill" id="est-planta-resumen-${id}"></span>
@@ -1582,10 +1588,10 @@
                 </div>
                 <div id="folios-container-${id}"></div>
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px; gap: 8px; flex-wrap: wrap;">
-                    <button class="btn btn-outline" style="padding: 4px 8px; font-size: 11px;" onclick="agregarFolio(${id}); guardarEstadoLocal();">+ Añadir Folio</button>
+                    <button class="btn btn-outline" style="padding: 4px 8px; font-size: 11px;" onclick="agregarFolio(${id}); guardarEstadoLocal();"><span class="msr">add</span>Añadir Folio</button>
                     <div style="display: flex; gap: 6px; align-items: center;">
-                        <button class="btn btn-outline" style="padding: 4px 8px; font-size: 11px;" onclick="moverEstancia(${id}, -1)">↑ Subir</button>
-                        <button class="btn btn-outline" style="padding: 4px 8px; font-size: 11px;" onclick="moverEstancia(${id}, 1)">↓ Bajar</button>
+                        <button class="btn btn-outline" style="padding: 4px 8px; font-size: 11px;" onclick="moverEstancia(${id}, -1)"><span class="msr">arrow_upward</span>Subir</button>
+                        <button class="btn btn-outline" style="padding: 4px 8px; font-size: 11px;" onclick="moverEstancia(${id}, 1)"><span class="msr">arrow_downward</span>Bajar</button>
                         <button class="btn btn-danger" onclick="eliminarEstancia(${id})">Eliminar Hueco</button>
                     </div>
                 </div>
@@ -1618,7 +1624,7 @@
                 <div class="form-group"><label>Densidad (W/m²)</label><input type="number" class="or-densidad" placeholder="100" value="${densidadVal}" oninput="calcularEstanciaOrientativa(${id}); guardarEstadoLocal();"></div>
                 <div class="form-group"><label>Tipo de Folio</label><select class="or-tipo-folio" onchange="calcularEstanciaOrientativa(${id}); guardarEstadoLocal();"><option value="75" ${tipoFolioVal == 75 ? 'selected' : ''}>75 W</option><option value="116" ${tipoFolioVal == 116 ? 'selected' : ''}>116 W</option><option value="150" ${tipoFolioVal == 150 ? 'selected' : ''}>150 W</option></select></div>
                 <label class="estancia-activa-label" title="Si está desactivada, no cuenta en el presupuesto ni en las hojas"><input type="checkbox" class="or-activa" ${activaVal ? 'checked' : ''} onchange="alternarActivaOrientativa(${id});"> Activa</label>
-                <button class="btn btn-danger" onclick="document.getElementById('orientativa-${id}').remove(); guardarEstadoLocal(); generarTodo();">✕</button>
+                <button class="btn btn-danger" onclick="document.getElementById('orientativa-${id}').remove(); guardarEstadoLocal(); generarTodo();"><span class="msr" style="font-size:17px;">close</span></button>
             </div>
             <div class="live-stats" style="margin-top: 10px; margin-bottom: 0;">
                 <div class="stat-badge">Potencia necesaria: <strong id="or-pot-${id}">0</strong> W</div>
@@ -1668,7 +1674,7 @@
             <div class="form-group"><label style="font-size:9px;">CABLE</label><input type="text" class="fol-cable" placeholder="Ej. 3M..." value="${cableVal}" oninput="guardarEstadoLocal()"></div>
             <div class="form-group"><label style="font-size:9px;">Potencia W/ML</label><select class="fol-tipo txt-${tipoVal}" onchange="cambiarColorTipo(this); sincronizarTipoFolioEstancia(idEstanciaDe(this)); calcularEstancia(idEstanciaDe(this)); guardarEstadoLocal();"><option value="75" class="txt-75" ${tipoVal == 75 ? 'selected' : ''}>75 W/ML</option><option value="116" class="txt-116" ${tipoVal == 116 ? 'selected' : ''}>116 W/ML</option><option value="150" class="txt-150" ${tipoVal == 150 ? 'selected' : ''}>150 W/ML</option></select></div>
             <div class="form-group"><label style="font-size:9px;">Observación</label><input type="text" class="fol-obs" placeholder="Ej. CON TUBO" value="${escaparHtml(obsVal)}" oninput="guardarEstadoLocal()"></div>
-            <button class="btn btn-danger" onclick="const eid = idEstanciaDe(this); this.closest('.folio-row').remove(); sincronizarTipoFolioEstancia(eid); reordenarTodosLosFolios(); calcularEstancia(eid); renumerarEstancias(); guardarEstadoLocal();">✕</button>
+            <button class="btn btn-danger" onclick="const eid = idEstanciaDe(this); this.closest('.folio-row').remove(); sincronizarTipoFolioEstancia(eid); reordenarTodosLosFolios(); calcularEstancia(eid); renumerarEstancias(); guardarEstadoLocal();"><span class="msr" style="font-size:17px;">close</span></button>
         `;
         container.appendChild(folioDiv); const inputMl = folioDiv.querySelector('.fol-ml'); if (mlVal !== "") { actualizarFolio(inputMl, estanciaId); }
         reordenarTodosLosFolios(); calcularEstancia(estanciaId); renumerarEstancias(); if (guardar) guardarEstadoLocal();
