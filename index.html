@@ -57,6 +57,45 @@
         .btn-danger { background: transparent; color: var(--danger-red); padding: 4px 6px; border-radius: 4px; font-size: 11px; font-weight: 600; border: 1px solid transparent; }
         .btn-danger:hover { background: rgba(239, 68, 68, 0.1); }
         .actions-bar { display: flex; gap: 12px; justify-content: flex-end; margin: 15px 0 10px 0; flex-wrap: wrap; }
+        .btn-archivo { background: #111111; color: #FFFFFF; border: none; padding: 10px 22px; border-radius: 4px; cursor: pointer; font-weight: 800; font-size: 13px; }
+        .btn-archivo:hover { background: var(--yellow-brand); color: #000000; }
+        .menu-archivo { position: fixed; inset: 0; z-index: 9999; background: #FFFFFF; display: none; }
+        .menu-archivo.abierto { display: flex; }
+        .menu-archivo-sidebar { width: 245px; flex: 0 0 245px; background: #111111; color: #FFFFFF; display: flex; flex-direction: column; padding: 14px 0; overflow-y: auto; }
+        .menu-archivo-volver { align-self: flex-start; margin: 0 18px 22px; width: 38px; height: 38px; border: 1.5px solid rgba(255,255,255,.75); border-radius: 50%; background: transparent; color: #FFFFFF; font-size: 22px; cursor: pointer; }
+        .menu-archivo-volver:hover { background: var(--yellow-brand); color: #000000; border-color: var(--yellow-brand); }
+        .menu-archivo-item { width: 100%; border: none; background: transparent; color: #FFFFFF; text-align: left; padding: 13px 24px; font-size: 14px; cursor: pointer; display: flex; align-items: center; gap: 13px; }
+        .menu-archivo-item:hover { background: rgba(255,255,255,.12); }
+        .menu-archivo-item.activo { background: var(--yellow-brand); color: #000000; font-weight: 800; }
+        .menu-archivo-separador { border-top: 1px solid rgba(255,255,255,.28); margin: 12px 22px; }
+        .menu-archivo-sidebar-pie { margin-top: auto; padding: 18px 24px 4px; color: rgba(255,255,255,.72); font-size: 12px; line-height: 1.5; }
+        .menu-archivo-main { flex: 1; overflow-y: auto; padding: 42px 56px; background: #FFFFFF; }
+        .menu-archivo-main h1 { font-size: 30px; font-weight: 500; margin-bottom: 34px; }
+        .menu-archivo-main h2 { font-size: 19px; font-weight: 600; margin: 30px 0 16px; }
+        .menu-archivo-nuevo { width: 190px; border: none; background: transparent; cursor: pointer; text-align: center; padding: 0; color: var(--text-dark); }
+        .menu-archivo-hoja { height: 190px; border: 1px solid #D1D5DB; background: #FFFFFF; box-shadow: 0 1px 4px rgba(0,0,0,.08); display: flex; align-items: center; justify-content: center; font-size: 46px; margin-bottom: 12px; }
+        .menu-archivo-nuevo:hover .menu-archivo-hoja { border-color: var(--yellow-brand); box-shadow: 0 0 0 3px rgba(238,182,49,.28); }
+        .menu-archivo-recientes-cabecera, .menu-archivo-reciente { display: grid; grid-template-columns: 42px 1fr 190px; align-items: center; gap: 12px; padding: 12px 8px; }
+        .menu-archivo-recientes-cabecera { color: var(--text-muted); font-size: 12px; border-bottom: 1px solid var(--border-color); }
+        .menu-archivo-reciente { width: 100%; border: none; border-bottom: 1px solid #EEF2F7; background: transparent; text-align: left; cursor: pointer; color: var(--text-dark); }
+        .menu-archivo-reciente:hover { background: #FFF8E6; }
+        .menu-archivo-reciente-icono { width: 34px; height: 42px; border: 1.5px solid #111111; border-top: 7px solid var(--yellow-brand); display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 900; background: #FFFFFF; }
+        .menu-archivo-reciente-nombre { font-weight: 650; overflow-wrap: anywhere; }
+        .menu-archivo-reciente-fecha { color: var(--text-muted); font-size: 13px; }
+        .menu-archivo-vacio { color: var(--text-muted); padding: 22px 8px; }
+        .menu-archivo-info { max-width: 760px; border: 1px solid var(--border-color); }
+        .menu-archivo-info-fila { display: grid; grid-template-columns: 220px 1fr; gap: 18px; padding: 15px 18px; border-bottom: 1px solid #EEF2F7; }
+        .menu-archivo-info-fila:last-child { border-bottom: none; }
+        .menu-archivo-info-fila span { color: var(--text-muted); font-weight: 700; }
+        @media (max-width: 760px) {
+            .menu-archivo-sidebar { width: 82px; flex-basis: 82px; }
+            .menu-archivo-item { justify-content: center; padding: 13px 6px; }
+            .menu-archivo-item span, .menu-archivo-sidebar-pie { display: none; }
+            .menu-archivo-main { padding: 28px 20px; }
+            .menu-archivo-recientes-cabecera, .menu-archivo-reciente { grid-template-columns: 42px 1fr; }
+            .menu-archivo-reciente-fecha, .menu-archivo-recientes-cabecera div:last-child { display: none; }
+            .menu-archivo-info-fila { grid-template-columns: 1fr; gap: 4px; }
+        }
         .tabs-nav { display: flex; gap: 8px; border-bottom: 2px solid var(--border-color); margin-bottom: 12px; flex-wrap: wrap; }
         .tab-button { padding: 8px 16px; background: transparent; border: none; border-bottom: 3px solid transparent; font-weight: 800; font-size: 12px; color: var(--text-muted); cursor: pointer; transition: all 0.2s ease; }
         .tab-button:hover { color: var(--black-main); }
@@ -215,8 +254,43 @@
         <span class="sub-black">GRUPO</span>
         <span class="main-yellow">CECATHER <sup>®</sup></span>
     </div>
+    <button class="btn-archivo" onclick="abrirMenuArchivo()">Archivo</button>
     <div class="nav-title-app">Generador de Proyectos y Taller</div>
 </header>
+
+<div id="menu-archivo" class="menu-archivo no-print" aria-hidden="true">
+    <aside class="menu-archivo-sidebar">
+        <button class="menu-archivo-volver" onclick="cerrarMenuArchivo()" title="Volver al proyecto" aria-label="Volver al proyecto">←</button>
+        <button class="menu-archivo-item activo" data-seccion-archivo="inicio" onclick="mostrarSeccionArchivo('inicio')">⌂ <span>Inicio</span></button>
+        <button class="menu-archivo-item" onclick="archivoNuevo()">▱ <span>Nuevo</span></button>
+        <button class="menu-archivo-item" onclick="archivoAbrir()">▭ <span>Abrir</span></button>
+        <div class="menu-archivo-separador"></div>
+        <button class="menu-archivo-item" data-seccion-archivo="informacion" onclick="mostrarSeccionArchivo('informacion')">ⓘ <span>Información</span></button>
+        <button class="menu-archivo-item" onclick="archivoGuardar()">▣ <span>Guardar</span></button>
+        <button class="menu-archivo-item" onclick="archivoGuardarComo()">▣ <span>Guardar como</span></button>
+        <div class="menu-archivo-separador"></div>
+        <button class="menu-archivo-item" onclick="archivoImprimir()">⎙ <span>Imprimir</span></button>
+        <button class="menu-archivo-item" onclick="archivoCerrarProyecto()">× <span>Cerrar proyecto</span></button>
+        <div class="menu-archivo-sidebar-pie">Grupo Cecather<br>Proyectos .json</div>
+    </aside>
+    <main class="menu-archivo-main">
+        <section id="archivo-seccion-inicio">
+            <h1>Inicio</h1>
+            <h2>Nueva</h2>
+            <button class="menu-archivo-nuevo" onclick="archivoNuevo()">
+                <div class="menu-archivo-hoja">＋</div>
+                Proyecto en blanco
+            </button>
+            <h2>Recientes</h2>
+            <div class="menu-archivo-recientes-cabecera"><div></div><div>Nombre</div><div>Fecha de modificación</div></div>
+            <div id="archivo-recientes"></div>
+        </section>
+        <section id="archivo-seccion-informacion" style="display:none;">
+            <h1>Información</h1>
+            <div class="menu-archivo-info" id="archivo-informacion"></div>
+        </section>
+    </main>
+</div>
 
 <div class="container">
 
@@ -353,10 +427,6 @@
     </div>
 
     <div class="actions-bar no-print">
-        <button class="btn btn-outline" onclick="iniciarProyectoVacio()" title="Empieza un proyecto nuevo en blanco">🆕 Nuevo</button>
-        <button class="btn btn-outline" onclick="abrirProyectoArchivo()" title="Abre un archivo de proyecto (.json) de tu PC">📂 Abrir</button>
-        <button class="btn btn-outline" onclick="guardarProyectoArchivo()" title="Guarda sobre el mismo archivo abierto (Ctrl+S)">💾 Guardar</button>
-        <button class="btn btn-outline" onclick="guardarProyectoComoArchivo()" title="Guarda el proyecto con otro nombre o en otra carpeta (Ctrl+Mayús+S)">💾 Guardar como…</button>
         <span id="estado-archivo-proyecto" style="font-size: 12px; font-weight: 700; color: var(--text-muted);">Sin archivo</span>
         <input type="file" id="file-input" style="display: none;" accept=".json,application/json,text/json" onchange="importarProyectoArchivo(event)">
         <button class="btn btn-primary" onclick="generarTodo()">⚡ Calcular y Actualizar Vistas</button>
@@ -589,6 +659,7 @@
         e.returnValue = '';
     });
     document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') cerrarMenuArchivo();
         if (!(e.ctrlKey || e.metaKey)) return;
         const tecla = e.key.toLowerCase();
         if (tecla === 's') { e.preventDefault(); if (e.shiftKey) guardarProyectoComoArchivo(); else guardarProyectoArchivo(); }
@@ -725,8 +796,133 @@
         } finally { cargandoProyecto = cargandoAnterior; }
     }
 
+    function abrirMenuArchivo() {
+        document.getElementById('menu-archivo').classList.add('abierto');
+        document.getElementById('menu-archivo').setAttribute('aria-hidden', 'false');
+        mostrarSeccionArchivo('inicio');
+        renderizarRecientesArchivo();
+    }
+
+    function cerrarMenuArchivo() {
+        const menu = document.getElementById('menu-archivo');
+        if (!menu) return;
+        menu.classList.remove('abierto');
+        menu.setAttribute('aria-hidden', 'true');
+    }
+
+    function mostrarSeccionArchivo(seccion) {
+        document.getElementById('archivo-seccion-inicio').style.display = seccion === 'inicio' ? '' : 'none';
+        document.getElementById('archivo-seccion-informacion').style.display = seccion === 'informacion' ? '' : 'none';
+        document.querySelectorAll('[data-seccion-archivo]').forEach(btn => btn.classList.toggle('activo', btn.dataset.seccionArchivo === seccion));
+        if (seccion === 'informacion') renderizarInformacionArchivo();
+    }
+
+    function renderizarInformacionArchivo() {
+        const filas = [
+            ['Archivo', nombreArchivoProyecto || 'Sin archivo'],
+            ['Estado', proyectoModificado ? 'Cambios sin guardar' : 'Guardado'],
+            ['Proyecto', document.getElementById('titulo').value || '—'],
+            ['Referencia', document.getElementById('referencia').value || '—'],
+            ['Solicitante', document.getElementById('solicitante').value || '—'],
+            ['Estancias', document.getElementById('barra-estancias').textContent],
+            ['Superficie', document.getElementById('barra-m2').textContent + ' m²'],
+            ['Potencia', document.getElementById('barra-potencia').textContent]
+        ];
+        const contenedor = document.getElementById('archivo-informacion');
+        contenedor.innerHTML = '';
+        filas.forEach(([etiqueta, valor]) => {
+            const fila = document.createElement('div');
+            fila.className = 'menu-archivo-info-fila';
+            const span = document.createElement('span'); span.textContent = etiqueta;
+            const strong = document.createElement('strong'); strong.textContent = valor;
+            fila.append(span, strong);
+            contenedor.appendChild(fila);
+        });
+    }
+
+    function abrirBaseRecientesArchivo() {
+        return new Promise((resolve, reject) => {
+            if (!window.indexedDB) { reject(new Error('IndexedDB no disponible')); return; }
+            const peticion = indexedDB.open('cecather-archivos', 1);
+            peticion.onupgradeneeded = () => peticion.result.createObjectStore('recientes', { keyPath: 'id', autoIncrement: true });
+            peticion.onsuccess = () => resolve(peticion.result);
+            peticion.onerror = () => reject(peticion.error);
+        });
+    }
+
+    async function obtenerRecientesArchivo() {
+        try {
+            const db = await abrirBaseRecientesArchivo();
+            return await new Promise((resolve, reject) => {
+                const peticion = db.transaction('recientes', 'readonly').objectStore('recientes').getAll();
+                peticion.onsuccess = () => resolve(peticion.result.sort((a, b) => b.fecha - a.fecha).slice(0, 12));
+                peticion.onerror = () => reject(peticion.error);
+            });
+        } catch (e) { return []; }
+    }
+
+    async function registrarArchivoReciente(handle) {
+        if (!handle) return;
+        try {
+            const recientes = await obtenerRecientesArchivo();
+            const db = await abrirBaseRecientesArchivo();
+            const store = db.transaction('recientes', 'readwrite').objectStore('recientes');
+            for (const reciente of recientes) {
+                let mismo = reciente.nombre === handle.name;
+                try { if (reciente.handle && reciente.handle.isSameEntry) mismo = await reciente.handle.isSameEntry(handle); } catch (e) {}
+                if (mismo) store.delete(reciente.id);
+            }
+            store.add({ nombre: handle.name, handle, fecha: Date.now() });
+        } catch (e) { console.warn('No se pudo registrar el archivo reciente:', e); }
+    }
+
+    async function renderizarRecientesArchivo() {
+        const contenedor = document.getElementById('archivo-recientes');
+        if (!contenedor) return;
+        contenedor.innerHTML = '<div class="menu-archivo-vacio">Cargando…</div>';
+        const recientes = await obtenerRecientesArchivo();
+        contenedor.innerHTML = '';
+        if (!recientes.length) {
+            contenedor.innerHTML = '<div class="menu-archivo-vacio">Todavía no hay proyectos recientes. Abre o guarda un .json y aparecerá aquí.</div>';
+            return;
+        }
+        recientes.forEach(reciente => {
+            const boton = document.createElement('button');
+            boton.className = 'menu-archivo-reciente';
+            const icono = document.createElement('div'); icono.className = 'menu-archivo-reciente-icono'; icono.textContent = 'JSON';
+            const nombre = document.createElement('div'); nombre.className = 'menu-archivo-reciente-nombre'; nombre.textContent = reciente.nombre;
+            const fecha = document.createElement('div'); fecha.className = 'menu-archivo-reciente-fecha';
+            fecha.textContent = new Date(reciente.fecha).toLocaleString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+            boton.append(icono, nombre, fecha);
+            boton.onclick = () => abrirRecienteArchivo(reciente);
+            contenedor.appendChild(boton);
+        });
+    }
+
+    async function abrirRecienteArchivo(reciente) {
+        if (!confirmarDescartarCambios('abrir otro proyecto')) return;
+        try {
+            const handle = reciente.handle;
+            if (handle.queryPermission && await handle.queryPermission({ mode: 'readwrite' }) !== 'granted') {
+                if (!handle.requestPermission || await handle.requestPermission({ mode: 'readwrite' }) !== 'granted') throw new Error('No se concedió permiso para abrir el archivo.');
+            }
+            const file = await handle.getFile();
+            cargarProyectoDesdeTexto(await file.text(), file.name, handle);
+            cerrarMenuArchivo();
+        } catch (err) {
+            alert('No se pudo abrir el proyecto reciente. Puede que se haya movido o renombrado:\n\n' + err.message);
+        }
+    }
+
+    function archivoNuevo() { if (iniciarProyectoVacio()) cerrarMenuArchivo(); }
+    async function archivoAbrir() { if (await abrirProyectoArchivo()) cerrarMenuArchivo(); }
+    async function archivoGuardar() { if (await guardarProyectoArchivo()) cerrarMenuArchivo(); }
+    async function archivoGuardarComo() { if (await guardarProyectoComoArchivo()) cerrarMenuArchivo(); }
+    function archivoImprimir() { cerrarMenuArchivo(); imprimirConVerificacion(); }
+    function archivoCerrarProyecto() { if (iniciarProyectoVacio()) cerrarMenuArchivo(); }
+
     function iniciarProyectoVacio(confirmar = true) {
-        if (confirmar && !confirmarDescartarCambios('crear un proyecto nuevo')) return;
+        if (confirmar && !confirmarDescartarCambios('crear un proyecto nuevo')) return false;
         const hoy = new Date();
         const fechaHoy = `${String(hoy.getDate()).padStart(2, '0')}.${String(hoy.getMonth() + 1).padStart(2, '0')}.${String(hoy.getFullYear()).slice(-2)}`;
         archivoProyectoHandle = null;
@@ -745,6 +941,7 @@
         proyectoModificado = false;
         actualizarEstadoArchivoProyecto();
         generarTodo();
+        return true;
     }
 
     function vaciarProyectoParaPlantilla() {
@@ -805,6 +1002,7 @@
             await escribirProyectoEnArchivo(handle, json);
             archivoProyectoHandle = handle;
             nombreArchivoProyecto = handle.name;
+            registrarArchivoReciente(handle);
             proyectoModificado = false;
             actualizarEstadoArchivoProyecto();
             return true;
@@ -819,6 +1017,7 @@
         try {
             const json = JSON.stringify(obtenerDatosObjetoProyecto(), null, 2);
             await escribirProyectoEnArchivo(archivoProyectoHandle, json);
+            registrarArchivoReciente(archivoProyectoHandle);
             proyectoModificado = false;
             actualizarEstadoArchivoProyecto();
             return true;
@@ -836,6 +1035,7 @@
         cargarDatosEnPantalla(data);
         archivoProyectoHandle = handle || null;
         nombreArchivoProyecto = nombreArchivo || '';
+        if (handle) registrarArchivoReciente(handle);
         datosEstudioInicial = null;
         proyectoModificado = false;
         actualizarEstadoArchivoProyecto();
@@ -843,10 +1043,11 @@
     }
 
     async function abrirProyectoArchivo() {
-        if (!confirmarDescartarCambios('abrir otro proyecto')) return;
+        if (!confirmarDescartarCambios('abrir otro proyecto')) return false;
         if (!window.showOpenFilePicker) {
+            cerrarMenuArchivo();
             document.getElementById('file-input').click();
-            return;
+            return false;
         }
         try {
             const [handle] = await window.showOpenFilePicker({
@@ -855,8 +1056,10 @@
             });
             const file = await handle.getFile();
             cargarProyectoDesdeTexto(await file.text(), file.name, handle);
+            return true;
         } catch (err) {
             if (err.name !== 'AbortError') alert('No se pudo abrir el proyecto:\n\n' + err.message);
+            return false;
         }
     }
 
