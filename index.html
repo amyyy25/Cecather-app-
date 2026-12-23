@@ -24,8 +24,36 @@
         }
 
         * { box-sizing: border-box; font-family: 'Inter', system-ui, -apple-system, sans-serif; margin: 0; padding: 0; }
-        body { background-color: var(--bg-cream); color: var(--text-dark); padding-bottom: 50px; line-height: 1.3; }
-        .cecather-navbar { background: var(--white-pure); border-bottom: 1px solid var(--border-color); padding: 10px 30px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 10px rgba(0,0,0,0.03); margin-bottom: 15px; }
+        body { background-color: var(--bg-cream); color: var(--text-dark); padding-bottom: 78px; line-height: 1.3; }
+        .cecather-navbar { background: #111111; color: #FFFFFF; padding: 7px 16px; display: flex; gap: 18px; align-items: center; }
+        .cecather-navbar .cecather-logo-box { width: 118px; }
+        .cecather-navbar .sub-black { font-size: 11px; }
+        .cecather-navbar .main-yellow { font-size: 13px; }
+        .titulo-documento { flex: 1; text-align: center; font-size: 13px; font-weight: 700; color: #FFFFFF; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .cinta { position: sticky; top: 0; z-index: 200; background: #111111; box-shadow: 0 4px 14px rgba(0,0,0,0.18); }
+        .cinta-pestanas { display: flex; align-items: stretch; gap: 2px; padding: 0 10px; overflow-x: auto; }
+        .cinta-pestana { border: none; background: transparent; color: #FFFFFF; padding: 9px 18px; font-size: 13px; font-weight: 650; cursor: pointer; white-space: nowrap; border-radius: 4px 4px 0 0; }
+        .cinta-pestana:hover { background: rgba(255,255,255,.14); }
+        .cinta-pestana.activa { background: #FFFFFF; color: #000000; font-weight: 800; }
+        .cinta-pestana-archivo { background: var(--yellow-brand); color: #000000; font-weight: 850; }
+        .cinta-pestana-archivo:hover { background: var(--yellow-hover); }
+        .cinta-plegar { margin-left: auto; border: none; background: transparent; color: #FFFFFF; cursor: pointer; font-size: 15px; padding: 6px 10px; }
+        .cinta-panel { display: none; background: #FFFFFF; border-bottom: 1px solid var(--border-color); padding: 8px 14px 4px; overflow-x: auto; }
+        .cinta-panel.activo { display: flex; }
+        .cinta.plegada .cinta-panel { display: none !important; }
+        .cinta-grupo { display: flex; flex-direction: column; padding: 0 14px; border-right: 1px solid var(--border-color); flex-shrink: 0; }
+        .cinta-grupo:first-child { padding-left: 2px; }
+        .cinta-grupo:last-child { border-right: none; }
+        .cinta-botones { display: flex; gap: 4px; flex: 1; align-items: stretch; }
+        .cinta-boton { border: 1px solid transparent; background: transparent; cursor: pointer; border-radius: 4px; padding: 6px 10px; min-width: 68px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 11.5px; font-weight: 650; color: var(--text-dark); text-align: center; }
+        .cinta-boton:hover { background: #FFF3D6; border-color: rgba(238,182,49,.65); }
+        .cinta-boton .icono { font-size: 23px; line-height: 1; }
+        .cinta-boton-pequeno { flex-direction: row; min-width: 0; justify-content: flex-start; padding: 5px 9px; }
+        .cinta-boton-pequeno .icono { font-size: 15px; }
+        .cinta-columna { display: flex; flex-direction: column; justify-content: center; gap: 2px; }
+        .cinta-grupo-nombre { text-align: center; font-size: 10.5px; color: var(--text-muted); padding: 4px 0 3px; }
+        .cinta-estado-archivo { font-size: 11.5px; font-weight: 700; color: rgba(255,255,255,.82); white-space: nowrap; }
+        @media (max-width: 760px) { .nav-title-app, .cinta-estado-archivo { display: none; } .cinta-boton { min-width: 58px; } }
         .cecather-logo-box { display: inline-flex; flex-direction: column; width: 160px; box-shadow: 0 2px 6px rgba(0,0,0,0.15); border-radius: 2px; overflow: hidden; user-select: none; }
         .cecather-logo-box .sub-black { background-color: #000000; color: #FFFFFF; font-size: 16px; font-weight: 900; letter-spacing: 1.5px; text-align: center; padding: 2px 0 1px 0; line-height: 1.1; }
         .cecather-logo-box .main-yellow { background-color: var(--yellow-brand); color: #000000; font-size: 17px; font-weight: 900; letter-spacing: 0.5px; text-align: center; padding: 2px 0 3px 0; line-height: 1.1; }
@@ -134,7 +162,7 @@
         .comparativa-table td { border: 1px solid #000000; padding: 6px; }
 
         /* === Rediseño interfaz del editor (no afecta a las hojas impresas) === */
-        .barra-resumen { position: sticky; top: 0; z-index: 90; display: flex; gap: 20px; align-items: center; background: #111111; color: #FFFFFF; border-radius: 10px; padding: 9px 16px; margin-bottom: 15px; box-shadow: 0 6px 18px rgba(0,0,0,0.20); flex-wrap: wrap; }
+        .barra-resumen { position: fixed; left: 0; right: 0; bottom: 0; z-index: 190; display: flex; gap: 22px; align-items: center; background: #111111; color: #FFFFFF; padding: 6px 18px; box-shadow: 0 -3px 12px rgba(0,0,0,0.20); flex-wrap: wrap; }
         .barra-resumen-item { display: flex; flex-direction: column; line-height: 1.2; }
         .barra-resumen-item span { font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--yellow-brand); font-weight: 700; }
         .barra-resumen-item strong { font-size: 14px; font-weight: 800; }
@@ -148,7 +176,7 @@
         .estancia-chip { background: #F1F5F9; border: 1px solid var(--border-color); border-radius: 999px; padding: 5px 11px; font-size: 11px; font-weight: 700; color: #334155; cursor: pointer; transition: all 0.15s ease; }
         .estancia-chip:hover { background: var(--yellow-brand); border-color: var(--yellow-brand); color: #000000; }
         .estancias-sin-resultados { text-align: center; color: var(--text-muted); font-weight: 600; padding: 18px; }
-        .estancia-box { background: var(--white-pure) !important; border: 1px solid var(--border-color); border-left: 4px solid var(--yellow-brand); box-shadow: 0 2px 10px rgba(0,0,0,0.04); overflow: hidden; scroll-margin-top: 70px; transition: box-shadow 0.2s ease; }
+        .estancia-box { background: var(--white-pure) !important; border: 1px solid var(--border-color); border-left: 4px solid var(--yellow-brand); box-shadow: 0 2px 10px rgba(0,0,0,0.04); overflow: hidden; scroll-margin-top: 190px; transition: box-shadow 0.2s ease; }
         .estancia-box:hover { box-shadow: 0 6px 20px rgba(0,0,0,0.08); }
         .estancia-head { display: flex; align-items: center; gap: 10px; cursor: pointer; margin: -14px -14px 12px -14px; padding: 10px 14px; background: #F8FAFC; border-bottom: 1px solid var(--border-color); user-select: none; }
         .estancia-toggle { font-size: 14px; color: var(--text-muted); transition: transform 0.2s ease; flex-shrink: 0; }
@@ -254,9 +282,158 @@
         <span class="sub-black">GRUPO</span>
         <span class="main-yellow">CECATHER <sup>®</sup></span>
     </div>
-    <button class="btn-archivo" onclick="abrirMenuArchivo()">Archivo</button>
-    <div class="nav-title-app">Generador de Proyectos y Taller</div>
+    <div class="titulo-documento" id="titulo-documento">Proyecto nuevo · Cecather</div>
+    <span class="cinta-estado-archivo" id="estado-archivo-proyecto">Sin archivo</span>
+    <div class="nav-title-app" style="color: rgba(255,255,255,.75);">Generador de Proyectos y Taller</div>
 </header>
+
+<nav class="cinta no-print" id="cinta-opciones">
+    <div class="cinta-pestanas">
+        <button class="cinta-pestana cinta-pestana-archivo" onclick="abrirMenuArchivo()">Archivo</button>
+        <button class="cinta-pestana activa" data-cinta="inicio" onclick="mostrarCinta('inicio')">Inicio</button>
+        <button class="cinta-pestana" data-cinta="proyecto" onclick="mostrarCinta('proyecto')">Proyecto</button>
+        <button class="cinta-pestana" data-cinta="estancias" onclick="mostrarCinta('estancias')">Estancias</button>
+        <button class="cinta-pestana" data-cinta="orientativo" onclick="mostrarCinta('orientativo')">Orientativo</button>
+        <button class="cinta-pestana" data-cinta="vistas" onclick="mostrarCinta('vistas')">Vistas</button>
+        <button class="cinta-pestana" data-cinta="revision" onclick="mostrarCinta('revision')">Revisión</button>
+        <button class="cinta-plegar" id="cinta-plegar" onclick="alternarCinta()" title="Plegar / desplegar la cinta">⌃</button>
+    </div>
+
+    <div class="cinta-panel activo" data-panel-cinta="inicio">
+        <div class="cinta-grupo">
+            <div class="cinta-botones">
+                <button class="cinta-boton" onclick="guardarProyectoArchivo()" title="Guardar sobre el mismo archivo (Ctrl+S)"><span class="icono">💾</span>Guardar</button>
+                <div class="cinta-columna">
+                    <button class="cinta-boton cinta-boton-pequeno" onclick="abrirProyectoArchivo()"><span class="icono">📂</span>Abrir</button>
+                    <button class="cinta-boton cinta-boton-pequeno" onclick="guardarProyectoComoArchivo()" title="Ctrl+Mayús+S"><span class="icono">💾</span>Guardar como</button>
+                    <button class="cinta-boton cinta-boton-pequeno" onclick="iniciarProyectoVacio()"><span class="icono">▱</span>Nuevo</button>
+                </div>
+            </div>
+            <div class="cinta-grupo-nombre">Archivo</div>
+        </div>
+        <div class="cinta-grupo">
+            <div class="cinta-botones">
+                <button class="cinta-boton" onclick="generarTodo()"><span class="icono">⚡</span>Calcular</button>
+                <button class="cinta-boton" onclick="imprimirConVerificacion()"><span class="icono">🖨️</span>Imprimir</button>
+            </div>
+            <div class="cinta-grupo-nombre">Proyecto</div>
+        </div>
+        <div class="cinta-grupo">
+            <div class="cinta-botones">
+                <button class="cinta-boton" onclick="agregarEstancia(); guardarEstadoLocal(); irASeccion('seccion-estancias')"><span class="icono">＋</span>Estancia</button>
+                <button class="cinta-boton" onclick="agregarEstanciaOrientativa(); guardarEstadoLocal(); irASeccion('seccion-orientativo')"><span class="icono">◐</span>Orientativa</button>
+            </div>
+            <div class="cinta-grupo-nombre">Añadir</div>
+        </div>
+        <div class="cinta-grupo">
+            <div class="cinta-botones">
+                <button class="cinta-boton" onclick="mostrarVista('tab-taller')"><span class="icono">📋</span>Taller</button>
+                <button class="cinta-boton" onclick="mostrarVista('tab-resumen')"><span class="icono">📊</span>Resumen</button>
+                <button class="cinta-boton" onclick="mostrarVista('tab-lista-talleres')"><span class="icono">📦</span>Lista</button>
+                <button class="cinta-boton" onclick="mostrarVista('tab-etiqueta-envio')"><span class="icono">🏷️</span>Etiqueta</button>
+            </div>
+            <div class="cinta-grupo-nombre">Vistas</div>
+        </div>
+    </div>
+
+    <div class="cinta-panel" data-panel-cinta="proyecto">
+        <div class="cinta-grupo">
+            <div class="cinta-botones">
+                <button class="cinta-boton" onclick="irASeccion('seccion-configuracion','titulo')"><span class="icono">🏠</span>Obra</button>
+                <button class="cinta-boton" onclick="irASeccion('seccion-configuracion','solicitante')"><span class="icono">👤</span>Cliente</button>
+                <button class="cinta-boton" onclick="irASeccion('seccion-configuracion','tubo')"><span class="icono">🔥</span>Instalación</button>
+            </div>
+            <div class="cinta-grupo-nombre">Datos</div>
+        </div>
+        <div class="cinta-grupo">
+            <div class="cinta-botones">
+                <button class="cinta-boton" onclick="irASeccion('seccion-configuracion','select-ciudad')"><span class="icono">📍</span>Ciudad</button>
+                <button class="cinta-boton" onclick="irASeccion('seccion-configuracion','pavimento')"><span class="icono">▦</span>Pavimento</button>
+            </div>
+            <div class="cinta-grupo-nombre">Clima</div>
+        </div>
+        <div class="cinta-grupo">
+            <div class="cinta-botones">
+                <button class="cinta-boton" onclick="irASeccion('seccion-configuracion','tipo-presupuesto')"><span class="icono">€</span>Presupuesto</button>
+                <button class="cinta-boton" onclick="irASeccion('seccion-configuracion','colaborador')"><span class="icono">🤝</span>Colaborador</button>
+                <button class="cinta-boton" onclick="irASeccion('seccion-configuracion','usar-burbuja')"><span class="icono">◍</span>Burbujas</button>
+            </div>
+            <div class="cinta-grupo-nombre">Presupuesto</div>
+        </div>
+        <div class="cinta-grupo">
+            <div class="cinta-botones">
+                <button class="cinta-boton" onclick="abrirMenuArchivo(); mostrarSeccionArchivo('informacion')"><span class="icono">ⓘ</span>Información</button>
+            </div>
+            <div class="cinta-grupo-nombre">Archivo</div>
+        </div>
+    </div>
+
+    <div class="cinta-panel" data-panel-cinta="estancias">
+        <div class="cinta-grupo">
+            <div class="cinta-botones">
+                <button class="cinta-boton" onclick="agregarEstancia(); guardarEstadoLocal(); irASeccion('seccion-estancias')"><span class="icono">＋</span>Nueva estancia</button>
+                <button class="cinta-boton" onclick="irASeccion('seccion-estancias','buscar-estancia')"><span class="icono">🔍</span>Buscar</button>
+            </div>
+            <div class="cinta-grupo-nombre">Estancias</div>
+        </div>
+        <div class="cinta-grupo">
+            <div class="cinta-botones">
+                <button class="cinta-boton" onclick="plegarTodasEstancias()"><span class="icono">⌃</span>Plegar todas</button>
+                <button class="cinta-boton" onclick="desplegarTodasEstancias()"><span class="icono">⌄</span>Desplegar</button>
+            </div>
+            <div class="cinta-grupo-nombre">Vista del editor</div>
+        </div>
+        <div class="cinta-grupo">
+            <div class="cinta-botones">
+                <button class="cinta-boton" onclick="generarTodo()"><span class="icono">⚡</span>Calcular</button>
+                <button class="cinta-boton" onclick="vaciarProyectoParaPlantilla()"><span class="icono">🧹</span>Plantilla vacía</button>
+            </div>
+            <div class="cinta-grupo-nombre">Herramientas</div>
+        </div>
+    </div>
+
+    <div class="cinta-panel" data-panel-cinta="orientativo">
+        <div class="cinta-grupo">
+            <div class="cinta-botones">
+                <button class="cinta-boton" onclick="agregarEstanciaOrientativa(); guardarEstadoLocal(); irASeccion('seccion-orientativo')"><span class="icono">＋</span>Estancia orientativa</button>
+                <button class="cinta-boton" onclick="irASeccion('seccion-orientativo')"><span class="icono">◐</span>Ir al orientativo</button>
+                <button class="cinta-boton" onclick="generarTodo()"><span class="icono">⚡</span>Calcular</button>
+            </div>
+            <div class="cinta-grupo-nombre">Estudio orientativo</div>
+        </div>
+    </div>
+
+    <div class="cinta-panel" data-panel-cinta="vistas">
+        <div class="cinta-grupo">
+            <div class="cinta-botones">
+                <button class="cinta-boton" onclick="mostrarVista('tab-taller')"><span class="icono">📋</span>Hoja de taller</button>
+                <button class="cinta-boton" onclick="mostrarVista('tab-resumen')"><span class="icono">📊</span>Resumen</button>
+                <button class="cinta-boton" onclick="mostrarVista('tab-comparativa')"><span class="icono">🔄</span>Comparativa</button>
+                <button class="cinta-boton" onclick="mostrarVista('tab-lista-talleres')"><span class="icono">📦</span>Lista talleres</button>
+                <button class="cinta-boton" onclick="mostrarVista('tab-etiqueta-envio')"><span class="icono">🏷️</span>Etiqueta envío</button>
+            </div>
+            <div class="cinta-grupo-nombre">Documentos</div>
+        </div>
+        <div class="cinta-grupo">
+            <div class="cinta-botones">
+                <button class="cinta-boton" onclick="generarTodo()"><span class="icono">⚡</span>Actualizar</button>
+                <button class="cinta-boton" onclick="imprimirConVerificacion()"><span class="icono">🖨️</span>Imprimir vista</button>
+            </div>
+            <div class="cinta-grupo-nombre">Salida</div>
+        </div>
+    </div>
+
+    <div class="cinta-panel" data-panel-cinta="revision">
+        <div class="cinta-grupo">
+            <div class="cinta-botones">
+                <button class="cinta-boton" onclick="mostrarVista('tab-comparativa'); document.getElementById('file-input-inicial').click()"><span class="icono">📥</span>Cargar estudio inicial</button>
+                <button class="cinta-boton" onclick="mostrarVista('tab-comparativa')"><span class="icono">🔄</span>Ver comparativa</button>
+                <button class="cinta-boton" onclick="limpiarEstudioInicial()"><span class="icono">🧹</span>Limpiar</button>
+            </div>
+            <div class="cinta-grupo-nombre">Comparativa de revisión</div>
+        </div>
+    </div>
+</nav>
 
 <div id="menu-archivo" class="menu-archivo no-print" aria-hidden="true">
     <aside class="menu-archivo-sidebar">
@@ -303,7 +480,7 @@
         <button class="btn btn-primary btn-mini" onclick="generarTodo()">⚡ Calcular</button>
     </div>
 
-    <div class="card no-print">
+    <div class="card no-print" id="seccion-configuracion" style="scroll-margin-top:190px;">
         <div class="card-title">1. Configuración del Proyecto</div>
         <div class="grid-4">
             <div class="form-group">
@@ -397,7 +574,7 @@
     </div>
 
     <!-- NUEVO APARTADO: ESTUDIO ORIENTATIVO -->
-    <div class="card no-print" style="border: 2px solid var(--yellow-brand);">
+    <div class="card no-print" id="seccion-orientativo" style="border: 2px solid var(--yellow-brand); scroll-margin-top:190px;">
         <div class="card-title" style="color: var(--black-main);">⚡ Nuevo Apartado: Estudio Orientativo (Simplificado)</div>
         <p style="font-size: 11.5px; color: var(--text-muted); margin-bottom: 12px;">
             Versión simplificada del estudio definitivo sin plano ni distribución gráfica. Introduce estancias, superficie, densidad y tipo de folio para calcular automáticamente la potencia, m² reales y metros lineales (módulos de 0,25 m).
@@ -408,7 +585,7 @@
         </div>
     </div>
 
-    <div class="card no-print">
+    <div class="card no-print" id="seccion-estancias" style="scroll-margin-top:190px;">
         <div class="card-title">2. Estancias y Configuración de Folios (Definitivo)</div>
         <div class="estancias-toolbar no-print">
             <input type="text" id="buscar-estancia" placeholder="🔍 Buscar estancia o planta…" oninput="filtrarEstancias()">
@@ -426,12 +603,7 @@
         </div>
     </div>
 
-    <div class="actions-bar no-print">
-        <span id="estado-archivo-proyecto" style="font-size: 12px; font-weight: 700; color: var(--text-muted);">Sin archivo</span>
-        <input type="file" id="file-input" style="display: none;" accept=".json,application/json,text/json" onchange="importarProyectoArchivo(event)">
-        <button class="btn btn-primary" onclick="generarTodo()">⚡ Calcular y Actualizar Vistas</button>
-        <button class="btn" onclick="imprimirConVerificacion()">🖨️ Imprimir Vista Actual</button>
-    </div>
+    <input type="file" id="file-input" style="display: none;" accept=".json,application/json,text/json" onchange="importarProyectoArchivo(event)">
 
     <div class="tabs-nav no-print">
         <button class="tab-button active" onclick="switchTab('tab-taller')">📋 HOJA DE TALLER (MONTAJE)</button>
@@ -750,6 +922,8 @@
         const nombre = nombreArchivoProyecto || 'Sin archivo';
         estado.textContent = proyectoModificado ? `● ${nombre} · cambios sin guardar` : `📄 ${nombre}${nombreArchivoProyecto ? ' · guardado' : ''}`;
         document.title = `${proyectoModificado ? '● ' : ''}${nombreArchivoProyecto || 'Proyecto nuevo'} · Cecather`;
+        const tituloDocumento = document.getElementById('titulo-documento');
+        if (tituloDocumento) tituloDocumento.textContent = document.title;
     }
 
     function marcarProyectoModificado() {
@@ -794,6 +968,31 @@
 
         verificarAclaracion();
         } finally { cargandoProyecto = cargandoAnterior; }
+    }
+
+    function mostrarCinta(nombre) {
+        document.getElementById('cinta-opciones').classList.remove('plegada');
+        document.getElementById('cinta-plegar').textContent = '⌃';
+        document.querySelectorAll('[data-cinta]').forEach(btn => btn.classList.toggle('activa', btn.dataset.cinta === nombre));
+        document.querySelectorAll('[data-panel-cinta]').forEach(panel => panel.classList.toggle('activo', panel.dataset.panelCinta === nombre));
+    }
+
+    function alternarCinta() {
+        const cinta = document.getElementById('cinta-opciones');
+        cinta.classList.toggle('plegada');
+        document.getElementById('cinta-plegar').textContent = cinta.classList.contains('plegada') ? '⌄' : '⌃';
+    }
+
+    function irASeccion(idSeccion, idCampo) {
+        const seccion = document.getElementById(idSeccion);
+        if (seccion) seccion.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        if (idCampo) setTimeout(() => document.getElementById(idCampo)?.focus(), 350);
+    }
+
+    function mostrarVista(tabId) {
+        generarTodo();
+        switchTab(tabId);
+        document.querySelector('.tabs-nav')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
     function abrirMenuArchivo() {
@@ -1102,7 +1301,7 @@
     function switchTab(tabId) {
         document.querySelectorAll('.tab-button').forEach(btn => btn.classList.remove('active'));
         document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
-        document.querySelector(`button[onclick="switchTab('${tabId}')"]`).classList.add('active');
+        document.querySelector(`.tab-button[onclick="switchTab('${tabId}')"]`)?.classList.add('active');
         document.getElementById(tabId).classList.add('active');
     }
 
