@@ -566,7 +566,23 @@
     let proyectoModificado = false;
     let cargandoProyecto = false;
 
-    window.onload = function() { pueblarSelectCiudades(); iniciarProyectoVacio(false); };
+    let resolverAppLista;
+    const appLista = new Promise(resolve => { resolverAppLista = resolve; });
+    window.onload = function() { pueblarSelectCiudades(); iniciarProyectoVacio(false); resolverAppLista(); };
+    if ('launchQueue' in window && window.LaunchParams && 'files' in window.LaunchParams.prototype) {
+        window.launchQueue.setConsumer(async launchParams => {
+            if (!launchParams.files || launchParams.files.length === 0) return;
+            await appLista;
+            if (!confirmarDescartarCambios('abrir el archivo elegido')) return;
+            try {
+                const handle = launchParams.files[0];
+                const file = await handle.getFile();
+                cargarProyectoDesdeTexto(await file.text(), file.name, handle);
+            } catch (err) {
+                alert('No se pudo abrir el proyecto:\n\n' + err.message);
+            }
+        });
+    }
     window.addEventListener('beforeunload', function(e) {
         if (!proyectoModificado) return;
         e.preventDefault();
