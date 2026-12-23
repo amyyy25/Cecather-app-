@@ -353,8 +353,12 @@
     </div>
 
     <div class="actions-bar no-print">
-        <button class="btn btn-outline" onclick="exportarProyectoArchivo()" title="Guarda este proyecto en un archivo independiente en tu PC">📥 Exportar Proyecto (.json)</button>
-        <label class="btn btn-outline" style="cursor: pointer; margin-bottom: 0;" title="Carga un archivo de proyecto guardado previamente">📤 Importar Proyecto<input type="file" id="file-input" style="display: none;" accept=".json,application/json,text/json" onchange="importarProyectoArchivo(event)"></label>
+        <button class="btn btn-outline" onclick="iniciarProyectoVacio()" title="Empieza un proyecto nuevo en blanco">🆕 Nuevo</button>
+        <button class="btn btn-outline" onclick="abrirProyectoArchivo()" title="Abre un archivo de proyecto (.json) de tu PC">📂 Abrir</button>
+        <button class="btn btn-outline" onclick="guardarProyectoArchivo()" title="Guarda sobre el mismo archivo abierto (Ctrl+S)">💾 Guardar</button>
+        <button class="btn btn-outline" onclick="guardarProyectoComoArchivo()" title="Guarda el proyecto con otro nombre o en otra carpeta (Ctrl+Mayús+S)">💾 Guardar como…</button>
+        <span id="estado-archivo-proyecto" style="font-size: 12px; font-weight: 700; color: var(--text-muted);">Sin archivo</span>
+        <input type="file" id="file-input" style="display: none;" accept=".json,application/json,text/json" onchange="importarProyectoArchivo(event)">
         <button class="btn btn-primary" onclick="generarTodo()">⚡ Calcular y Actualizar Vistas</button>
         <button class="btn" onclick="imprimirConVerificacion()">🖨️ Imprimir Vista Actual</button>
     </div>
@@ -466,7 +470,7 @@
                     <tr id="row-res-udes-folio"><td class="label-col">UDES. DE FOLIO</td><td class="val-col" id="res-udes-folio">0</td></tr>
                     <tr id="row-res-plastico-burb"><td class="label-col">PLÁSTICO BURBUJAS</td><td class="val-col" id="res-plastico-burb">0</td></tr>
                     <tr id="row-res-rollos-cinta" class="no-print"><td class="label-col" style="color: var(--danger-red);">ROLLOS DE CINTA (USO INTERNO)</td><td class="val-col" id="res-rollos-cinta" style="color: var(--danger-red); font-weight: 900;">0</td></tr>
-                    <tr id="row-aclaracion" class="fila-aclaracion"><td class="label-col editable-cell" contenteditable="true" id="label-aclaracion" oninput="verificarAclaracion()" style="color:#000;">* NOTA / ACLARACIÓN MANUAL:</td><td class="val-col editable-cell" contenteditable="true" id="val-aclaracion" oninput="verificarAclaracion()" style="text-align: left; font-weight: 500;">Hacer clic para escribir aclaración...</td></tr>
+                    <tr id="row-aclaracion" class="fila-aclaracion"><td class="label-col editable-cell" contenteditable="true" id="label-aclaracion" oninput="verificarAclaracion(); guardarEstadoLocal()" style="color:#000;">* NOTA / ACLARACIÓN MANUAL:</td><td class="val-col editable-cell" contenteditable="true" id="val-aclaracion" oninput="verificarAclaracion(); guardarEstadoLocal()" style="text-align: left; font-weight: 500;">Hacer clic para escribir aclaración...</td></tr>
                 </table>
             </div>
             <div class="commercial-box" id="commercial-box-container"></div>
@@ -494,7 +498,6 @@
         const filaAclaracion = document.getElementById('row-aclaracion');
         const textoPorDefecto = "Hacer clic para escribir aclaración...";
         if (valAclaracion === "" || valAclaracion === textoPorDefecto) { filaAclaracion.classList.add('ocultar-impresion'); } else { filaAclaracion.classList.remove('ocultar-impresion'); }
-        guardarEstadoLocal();
     }
     function imprimirConVerificacion() { verificarAclaracion(); window.print(); }
 
@@ -558,8 +561,24 @@
     let estanciaCount = 0;
     let estanciaOrientativaCount = 0;
     let datosEstudioInicial = null;
+    let archivoProyectoHandle = null;
+    let nombreArchivoProyecto = '';
+    let proyectoModificado = false;
+    let cargandoProyecto = false;
 
-    window.onload = function() { pueblarSelectCiudades(); cargarEstadoLocal(); generarTodo(); verificarAclaracion(); };
+    window.onload = function() { pueblarSelectCiudades(); iniciarProyectoVacio(false); };
+    window.addEventListener('beforeunload', function(e) {
+        if (!proyectoModificado) return;
+        e.preventDefault();
+        e.returnValue = '';
+    });
+    document.addEventListener('keydown', function(e) {
+        if (!(e.ctrlKey || e.metaKey)) return;
+        const tecla = e.key.toLowerCase();
+        if (tecla === 's') { e.preventDefault(); if (e.shiftKey) guardarProyectoComoArchivo(); else guardarProyectoArchivo(); }
+        else if (tecla === 'o') { e.preventDefault(); abrirProyectoArchivo(); }
+        else if (tecla === 'n') { e.preventDefault(); iniciarProyectoVacio(); }
+    });
 
     function pueblarSelectCiudades() {
         const select = document.getElementById('select-ciudad');
@@ -638,14 +657,35 @@
         return proyectoData;
     }
 
+    function actualizarEstadoArchivoProyecto() {
+        const estado = document.getElementById('estado-archivo-proyecto');
+        if (!estado) return;
+        const nombre = nombreArchivoProyecto || 'Sin archivo';
+        estado.textContent = proyectoModificado ? `● ${nombre} · cambios sin guardar` : `📄 ${nombre}${nombreArchivoProyecto ? ' · guardado' : ''}`;
+        document.title = `${proyectoModificado ? '● ' : ''}${nombreArchivoProyecto || 'Proyecto nuevo'} · Cecather`;
+    }
+
+    function marcarProyectoModificado() {
+        if (cargandoProyecto) return;
+        proyectoModificado = true;
+        actualizarEstadoArchivoProyecto();
+    }
+
     function guardarEstadoLocal() {
-        try { localStorage.setItem('cecather_proyecto_data', JSON.stringify(obtenerDatosObjetoProyecto())); } catch (e) { console.error("Error guardando estado local:", e); }
+        marcarProyectoModificado();
+    }
+
+    function confirmarDescartarCambios(accion) {
+        return !proyectoModificado || confirm(`Hay cambios sin guardar. ¿Quieres ${accion} y perder esos cambios?`);
     }
 
     function cargarDatosEnPantalla(data) {
         if (!data || typeof data !== 'object') throw new Error("Los datos del proyecto no son válidos.");
+        const cargandoAnterior = cargandoProyecto;
+        cargandoProyecto = true;
+        try {
         document.getElementById('titulo').value = data.titulo ?? ''; document.getElementById('referencia').value = data.referencia ?? ''; document.getElementById('tubo').value = data.tubo ?? 'INSTALACIÓN DIRECTA - SIN TUBO';
-        const selectCiudad = document.getElementById('select-ciudad'); const ciudadImportada = data.selectCiudad || 'BARCELONA|BARCELONA';
+        const selectCiudad = document.getElementById('select-ciudad'); const ciudadImportada = data.selectCiudad ?? 'BARCELONA|BARCELONA';
         const opcionCiudad = Array.from(selectCiudad.options).find(option => option.value === ciudadImportada);
         if (opcionCiudad) { selectCiudad.value = ciudadImportada; } else if (ciudadImportada === "MANUAL") { selectCiudad.value = "MANUAL"; } else { selectCiudad.value = "BARCELONA|BARCELONA"; }
         actualizarClimaCiudad();
@@ -666,20 +706,34 @@
         }
 
         verificarAclaracion();
+        } finally { cargandoProyecto = cargandoAnterior; }
     }
 
-    function cargarEstadoLocal() {
-        const guardado = localStorage.getItem('cecather_proyecto_data');
-        if (guardado) {
-            try { cargarDatosEnPantalla(JSON.parse(guardado)); return; } catch(e) { console.error("Error al cargar localstorage:", e); localStorage.removeItem('cecather_proyecto_data'); }
-        }
-        document.getElementById('select-ciudad').value = 'BARCELONA|BARCELONA'; actualizarClimaCiudad(); document.getElementById('colaborador').value = 'estandar';
-        DATOS_ORIGINALES.forEach(e => { agregarEstanciaConDatos(e.planta, e.nombre, e.m2, e.conTubo || false, e.folios); });
-        document.getElementById('val-aclaracion').innerText = "Hacer clic para escribir aclaración..."; verificarAclaracion();
+    function iniciarProyectoVacio(confirmar = true) {
+        if (confirmar && !confirmarDescartarCambios('crear un proyecto nuevo')) return;
+        const hoy = new Date();
+        const fechaHoy = `${String(hoy.getDate()).padStart(2, '0')}.${String(hoy.getMonth() + 1).padStart(2, '0')}.${String(hoy.getFullYear()).slice(-2)}`;
+        archivoProyectoHandle = null;
+        nombreArchivoProyecto = '';
+        datosEstudioInicial = null;
+        cargarDatosEnPantalla({
+            titulo: '', referencia: '', tubo: 'INSTALACIÓN DIRECTA - SIN TUBO',
+            selectCiudad: '', inputCiudadManual: '', climaGrados: '', climaTemp: '',
+            pavimento: '', solicitante: '', telefono: '', email: '', fecha: fechaHoy,
+            tecnico: 'Amy Montero', colaborador: 'estandar',
+            tipoPresupuesto: 'PRESUPUESTO SUMINISTRO Y LLAVE EN MANO', usarBurbuja: 'si',
+            aclaracionTexto: '',
+            estancias: [{ planta: 'BAJA', nombre: '', m2: '', conTubo: false, activa: true, tipoFolioEstancia: '', folios: [] }],
+            estanciasOrientativas: []
+        });
+        proyectoModificado = false;
+        actualizarEstadoArchivoProyecto();
+        generarTodo();
     }
 
     function vaciarProyectoParaPlantilla() {
         if (confirm("¿Deseas limpiar todo para dejarlo como plantilla vacía?")) {
+            archivoProyectoHandle = null; nombreArchivoProyecto = ''; datosEstudioInicial = null;
             ['titulo','referencia','solicitante','telefono','email'].forEach(id => document.getElementById(id).value = "");
             document.getElementById('tubo').value = "INSTALACIÓN DIRECTA - SIN TUBO";
             document.getElementById('estancias-container').innerHTML = ''; estanciaCount = 0;
@@ -689,24 +743,114 @@
         }
     }
 
-    function exportarProyectoArchivo() {
+    function nombreSugeridoArchivoProyecto(data) {
+        const partes = [data.referencia, data.solicitante, data.titulo].filter(Boolean).join(' ').trim();
+        const limpio = (partes || 'proyecto-cecather').replace(/[\\/:*?"<>|]/g, '').replace(/\s+/g, ' ').trim();
+        return `${limpio || 'proyecto-cecather'}.json`;
+    }
+
+    function descargarProyectoArchivo(data, json) {
+        const blob = new Blob([json], { type: 'application/json;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const downloadAnchor = document.createElement('a');
+        downloadAnchor.href = url;
+        downloadAnchor.download = nombreArchivoProyecto || nombreSugeridoArchivoProyecto(data);
+        document.body.appendChild(downloadAnchor); downloadAnchor.click(); downloadAnchor.remove();
+        setTimeout(() => { URL.revokeObjectURL(url); }, 1000);
+        nombreArchivoProyecto = downloadAnchor.download;
+    }
+
+    async function escribirProyectoEnArchivo(handle, json) {
+        if (handle.queryPermission && await handle.queryPermission({ mode: 'readwrite' }) !== 'granted') {
+            if (!handle.requestPermission || await handle.requestPermission({ mode: 'readwrite' }) !== 'granted') {
+                throw new Error('No se concedió permiso para escribir en el archivo.');
+            }
+        }
+        const writable = await handle.createWritable();
+        await writable.write(json);
+        await writable.close();
+    }
+
+    async function guardarProyectoComoArchivo() {
+        const data = obtenerDatosObjetoProyecto();
+        const json = JSON.stringify(data, null, 2);
+        if (!window.showSaveFilePicker) {
+            descargarProyectoArchivo(data, json);
+            proyectoModificado = false;
+            actualizarEstadoArchivoProyecto();
+            alert('Este navegador no permite guardar sobre el mismo archivo, así que se ha descargado una copia. En Chrome o Edge, Guardar sobrescribe el archivo abierto.');
+            return true;
+        }
         try {
-            const data = obtenerDatosObjetoProyecto(); const json = JSON.stringify(data, null, 2); const blob = new Blob([json], { type: 'application/json;charset=utf-8' });
-            const url = URL.createObjectURL(blob); const downloadAnchor = document.createElement('a');
-            downloadAnchor.href = url; downloadAnchor.download = (data.titulo ? data.titulo.replace(/[^a-z0-9]/gi, '_').toLowerCase() : 'proyecto') + '.json';
-            document.body.appendChild(downloadAnchor); downloadAnchor.click(); downloadAnchor.remove(); setTimeout(() => { URL.revokeObjectURL(url); }, 1000);
-        } catch (err) { alert("No se pudo exportar el proyecto:\n\n" + err.message); }
+            const handle = await window.showSaveFilePicker({
+                suggestedName: nombreArchivoProyecto || nombreSugeridoArchivoProyecto(data),
+                types: [{ description: 'Proyecto Cecather', accept: { 'application/json': ['.json'] } }]
+            });
+            await escribirProyectoEnArchivo(handle, json);
+            archivoProyectoHandle = handle;
+            nombreArchivoProyecto = handle.name;
+            proyectoModificado = false;
+            actualizarEstadoArchivoProyecto();
+            return true;
+        } catch (err) {
+            if (err.name !== 'AbortError') alert('No se pudo guardar el proyecto:\n\n' + err.message);
+            return false;
+        }
+    }
+
+    async function guardarProyectoArchivo() {
+        if (!archivoProyectoHandle) return guardarProyectoComoArchivo();
+        try {
+            const json = JSON.stringify(obtenerDatosObjetoProyecto(), null, 2);
+            await escribirProyectoEnArchivo(archivoProyectoHandle, json);
+            proyectoModificado = false;
+            actualizarEstadoArchivoProyecto();
+            return true;
+        } catch (err) {
+            alert('No se pudo guardar sobre el archivo abierto:\n\n' + err.message);
+            return false;
+        }
+    }
+
+    function cargarProyectoDesdeTexto(contenido, nombreArchivo, handle) {
+        const texto = contenido.replace(/^\uFEFF/, '').trim();
+        if (!texto) throw new Error('El archivo está vacío.');
+        const data = JSON.parse(texto);
+        if (typeof data !== 'object' || data === null || Array.isArray(data)) throw new Error('No es un proyecto Cecather válido.');
+        cargarDatosEnPantalla(data);
+        archivoProyectoHandle = handle || null;
+        nombreArchivoProyecto = nombreArchivo || '';
+        datosEstudioInicial = null;
+        proyectoModificado = false;
+        actualizarEstadoArchivoProyecto();
+        generarTodo();
+    }
+
+    async function abrirProyectoArchivo() {
+        if (!confirmarDescartarCambios('abrir otro proyecto')) return;
+        if (!window.showOpenFilePicker) {
+            document.getElementById('file-input').click();
+            return;
+        }
+        try {
+            const [handle] = await window.showOpenFilePicker({
+                multiple: false,
+                types: [{ description: 'Proyecto Cecather', accept: { 'application/json': ['.json'] } }]
+            });
+            const file = await handle.getFile();
+            cargarProyectoDesdeTexto(await file.text(), file.name, handle);
+        } catch (err) {
+            if (err.name !== 'AbortError') alert('No se pudo abrir el proyecto:\n\n' + err.message);
+        }
     }
 
     function importarProyectoArchivo(event) {
         const file = event.target.files && event.target.files[0]; if (!file) return;
         const reader = new FileReader();
         reader.onload = function(e) {
-            try {
-                let contenido = e.target.result.replace(/^\uFEFF/, '').trim(); if (!contenido) throw new Error("El archivo está vacío.");
-                const data = JSON.parse(contenido); if (typeof data !== 'object' || data === null || Array.isArray(data)) throw new Error("No válido");
-                cargarDatosEnPantalla(data); guardarEstadoLocal(); generarTodo(); alert("¡Proyecto importado correctamente!");
-            } catch (err) { alert("Error: " + err.message); } event.target.value = '';
+            try { cargarProyectoDesdeTexto(e.target.result, file.name, null); }
+            catch (err) { alert('Error: ' + err.message); }
+            event.target.value = '';
         };
         reader.readAsText(file, 'UTF-8');
     }
@@ -722,7 +866,8 @@
 
     function resetearDatosLocalStorage() {
         if (confirm("¿Seguro que deseas restablecer los datos originales de fábrica?")) {
-            localStorage.removeItem('cecather_proyecto_data'); document.getElementById('estancias-container').innerHTML = ''; estanciaCount = 0;
+            archivoProyectoHandle = null; nombreArchivoProyecto = ''; datosEstudioInicial = null;
+            document.getElementById('estancias-container').innerHTML = ''; estanciaCount = 0;
             document.getElementById('estancias-orientativo-container').innerHTML = ''; estanciaOrientativaCount = 0;
             document.getElementById('titulo').value = "VIVIENDA UNIFAMILIAR"; document.getElementById('referencia').value = "25F-78950 (REVISIÓN 15.06.26)";
             document.getElementById('tubo').value = "INSTALACIÓN DIRECTA - SIN TUBO"; document.getElementById('select-ciudad').value = "BARCELONA|BARCELONA"; actualizarClimaCiudad();
@@ -731,7 +876,7 @@
             document.getElementById('tecnico').value = "Amy Montero"; document.getElementById('colaborador').value = "estandar"; document.getElementById('tipo-presupuesto').value = "PRESUPUESTO SUMINISTRO Y LLAVE EN MANO";
             document.getElementById('usar-burbuja').value = "si"; document.getElementById('val-aclaracion').innerText = "Hacer clic para escribir aclaración...";
             DATOS_ORIGINALES.forEach(e => { agregarEstanciaConDatos(e.planta, e.nombre, e.m2, e.conTubo || false, e.folios); });
-            verificarAclaracion(); generarTodo();
+            verificarAclaracion(); marcarProyectoModificado(); generarTodo();
         }
     }
 
@@ -1405,7 +1550,7 @@
         document.getElementById('etq-referencia-fin').innerText = `Rfa. ${ref}`;
         actualizarBarraResumen();
 
-        verificarAclaracion(); guardarEstadoLocal();
+        verificarAclaracion();
     }
 
     function actualizarResaltadoRojo(rowIdMl, activo) {
