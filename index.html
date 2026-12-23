@@ -586,20 +586,11 @@
         <div id="estancias-container"></div>
         <div style="display: flex; gap: 10px; margin-top: 8px; flex-wrap: wrap;">
             <button class="btn btn-outline" onclick="agregarEstancia(); guardarEstadoLocal();"><span class="msr">add</span>Añadir Nueva Estancia</button>
-            <button class="btn btn-outline" onclick="vaciarProyectoParaPlantilla()" style="border-color: var(--danger-red); color: var(--danger-red);"><span class="msr">cleaning_services</span>Limpiar Todo (Crear Plantilla Vacía)</button>
-            <button class="btn btn-danger" onclick="resetearDatosLocalStorage()" style="padding: 8px 12px; font-size: 11px;"><span class="msr">restart_alt</span>Restaurar Datos Originales</button>
         </div>
     </div>
 
     <input type="file" id="file-input" style="display: none;" accept=".json,application/json,text/json" onchange="importarProyectoArchivo(event)">
 
-    <div class="tabs-nav no-print">
-        <button class="tab-button active" onclick="switchTab('tab-taller')"><span class="msr">assignment</span>HOJA DE TALLER (MONTAJE)</button>
-        <button class="tab-button" onclick="switchTab('tab-resumen')"><span class="msr">summarize</span>HOJA DE RESUMEN (ESTUDIO)</button>
-        <button class="tab-button" onclick="switchTab('tab-comparativa')"><span class="msr">difference</span>COMPARATIVA REVISIÓN</button>
-        <button class="tab-button" onclick="switchTab('tab-lista-talleres')"><span class="msr">inventory_2</span>LISTA DE TALLERES</button>
-        <button class="tab-button" onclick="switchTab('tab-etiqueta-envio')"><span class="msr">label</span>ETIQUETA DE ENVÍO</button>
-    </div>
 
     <div id="tab-taller" class="tab-content card active"></div>
     
