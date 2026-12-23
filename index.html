@@ -53,6 +53,9 @@
         .cinta-columna { display: flex; flex-direction: column; justify-content: center; gap: 2px; }
         .cinta-grupo-nombre { text-align: center; font-size: 10.5px; color: var(--text-muted); padding: 4px 0 3px; }
         .cinta-estado-archivo { font-size: 11.5px; font-weight: 700; color: rgba(255,255,255,.82); white-space: nowrap; }
+        body.modo-vista .editor-seccion, body.modo-vista .tabs-nav { display: none !important; }
+        body.modo-vista .container { margin-top: 18px; }
+        body:not(.modo-vista) .tab-content { display: none !important; }
         @media (max-width: 760px) { .nav-title-app, .cinta-estado-archivo { display: none; } .cinta-boton { min-width: 58px; } }
         .cecather-logo-box { display: inline-flex; flex-direction: column; width: 160px; box-shadow: 0 2px 6px rgba(0,0,0,0.15); border-radius: 2px; overflow: hidden; user-select: none; }
         .cecather-logo-box .sub-black { background-color: #000000; color: #FFFFFF; font-size: 16px; font-weight: 900; letter-spacing: 1.5px; text-align: center; padding: 2px 0 1px 0; line-height: 1.1; }
@@ -291,7 +294,6 @@
     <div class="cinta-pestanas">
         <button class="cinta-pestana cinta-pestana-archivo" onclick="abrirMenuArchivo()">Archivo</button>
         <button class="cinta-pestana activa" data-cinta="inicio" onclick="mostrarCinta('inicio')">Inicio</button>
-        <button class="cinta-pestana" data-cinta="proyecto" onclick="mostrarCinta('proyecto')">Proyecto</button>
         <button class="cinta-pestana" data-cinta="estancias" onclick="mostrarCinta('estancias')">Estancias</button>
         <button class="cinta-pestana" data-cinta="orientativo" onclick="mostrarCinta('orientativo')">Orientativo</button>
         <button class="cinta-pestana" data-cinta="vistas" onclick="mostrarCinta('vistas')">Vistas</button>
@@ -333,38 +335,6 @@
                 <button class="cinta-boton" onclick="mostrarVista('tab-etiqueta-envio')"><span class="icono">🏷️</span>Etiqueta</button>
             </div>
             <div class="cinta-grupo-nombre">Vistas</div>
-        </div>
-    </div>
-
-    <div class="cinta-panel" data-panel-cinta="proyecto">
-        <div class="cinta-grupo">
-            <div class="cinta-botones">
-                <button class="cinta-boton" onclick="irASeccion('seccion-configuracion','titulo')"><span class="icono">🏠</span>Obra</button>
-                <button class="cinta-boton" onclick="irASeccion('seccion-configuracion','solicitante')"><span class="icono">👤</span>Cliente</button>
-                <button class="cinta-boton" onclick="irASeccion('seccion-configuracion','tubo')"><span class="icono">🔥</span>Instalación</button>
-            </div>
-            <div class="cinta-grupo-nombre">Datos</div>
-        </div>
-        <div class="cinta-grupo">
-            <div class="cinta-botones">
-                <button class="cinta-boton" onclick="irASeccion('seccion-configuracion','select-ciudad')"><span class="icono">📍</span>Ciudad</button>
-                <button class="cinta-boton" onclick="irASeccion('seccion-configuracion','pavimento')"><span class="icono">▦</span>Pavimento</button>
-            </div>
-            <div class="cinta-grupo-nombre">Clima</div>
-        </div>
-        <div class="cinta-grupo">
-            <div class="cinta-botones">
-                <button class="cinta-boton" onclick="irASeccion('seccion-configuracion','tipo-presupuesto')"><span class="icono">€</span>Presupuesto</button>
-                <button class="cinta-boton" onclick="irASeccion('seccion-configuracion','colaborador')"><span class="icono">🤝</span>Colaborador</button>
-                <button class="cinta-boton" onclick="irASeccion('seccion-configuracion','usar-burbuja')"><span class="icono">◍</span>Burbujas</button>
-            </div>
-            <div class="cinta-grupo-nombre">Presupuesto</div>
-        </div>
-        <div class="cinta-grupo">
-            <div class="cinta-botones">
-                <button class="cinta-boton" onclick="abrirMenuArchivo(); mostrarSeccionArchivo('informacion')"><span class="icono">ⓘ</span>Información</button>
-            </div>
-            <div class="cinta-grupo-nombre">Archivo</div>
         </div>
     </div>
 
@@ -421,6 +391,12 @@
             </div>
             <div class="cinta-grupo-nombre">Salida</div>
         </div>
+        <div class="cinta-grupo">
+            <div class="cinta-botones">
+                <button class="cinta-boton" onclick="volverEditor(); mostrarCinta('inicio')"><span class="icono">✎</span>Volver al editor</button>
+            </div>
+            <div class="cinta-grupo-nombre">Editor</div>
+        </div>
     </div>
 
     <div class="cinta-panel" data-panel-cinta="revision">
@@ -431,6 +407,12 @@
                 <button class="cinta-boton" onclick="limpiarEstudioInicial()"><span class="icono">🧹</span>Limpiar</button>
             </div>
             <div class="cinta-grupo-nombre">Comparativa de revisión</div>
+        </div>
+        <div class="cinta-grupo">
+            <div class="cinta-botones">
+                <button class="cinta-boton" onclick="volverEditor(); mostrarCinta('inicio')"><span class="icono">✎</span>Volver al editor</button>
+            </div>
+            <div class="cinta-grupo-nombre">Editor</div>
         </div>
     </div>
 </nav>
@@ -480,7 +462,7 @@
         <button class="btn btn-primary btn-mini" onclick="generarTodo()">⚡ Calcular</button>
     </div>
 
-    <div class="card no-print" id="seccion-configuracion" style="scroll-margin-top:190px;">
+    <div class="card no-print editor-seccion" id="seccion-configuracion" style="scroll-margin-top:190px;">
         <div class="card-title">1. Configuración del Proyecto</div>
         <div class="grid-4">
             <div class="form-group">
@@ -574,7 +556,7 @@
     </div>
 
     <!-- NUEVO APARTADO: ESTUDIO ORIENTATIVO -->
-    <div class="card no-print" id="seccion-orientativo" style="border: 2px solid var(--yellow-brand); scroll-margin-top:190px;">
+    <div class="card no-print editor-seccion" id="seccion-orientativo" style="border: 2px solid var(--yellow-brand); scroll-margin-top:190px;">
         <div class="card-title" style="color: var(--black-main);">⚡ Nuevo Apartado: Estudio Orientativo (Simplificado)</div>
         <p style="font-size: 11.5px; color: var(--text-muted); margin-bottom: 12px;">
             Versión simplificada del estudio definitivo sin plano ni distribución gráfica. Introduce estancias, superficie, densidad y tipo de folio para calcular automáticamente la potencia, m² reales y metros lineales (módulos de 0,25 m).
@@ -585,7 +567,7 @@
         </div>
     </div>
 
-    <div class="card no-print" id="seccion-estancias" style="scroll-margin-top:190px;">
+    <div class="card no-print editor-seccion" id="seccion-estancias" style="scroll-margin-top:190px;">
         <div class="card-title">2. Estancias y Configuración de Folios (Definitivo)</div>
         <div class="estancias-toolbar no-print">
             <input type="text" id="buscar-estancia" placeholder="🔍 Buscar estancia o planta…" oninput="filtrarEstancias()">
@@ -970,7 +952,10 @@
         } finally { cargandoProyecto = cargandoAnterior; }
     }
 
+    function volverEditor() { document.body.classList.remove('modo-vista'); }
+
     function mostrarCinta(nombre) {
+        if (['inicio', 'estancias', 'orientativo'].includes(nombre)) volverEditor();
         document.getElementById('cinta-opciones').classList.remove('plegada');
         document.getElementById('cinta-plegar').textContent = '⌃';
         document.querySelectorAll('[data-cinta]').forEach(btn => btn.classList.toggle('activa', btn.dataset.cinta === nombre));
@@ -984,6 +969,7 @@
     }
 
     function irASeccion(idSeccion, idCampo) {
+        volverEditor();
         const seccion = document.getElementById(idSeccion);
         if (seccion) seccion.scrollIntoView({ behavior: 'smooth', block: 'start' });
         if (idCampo) setTimeout(() => document.getElementById(idCampo)?.focus(), 350);
@@ -992,7 +978,7 @@
     function mostrarVista(tabId) {
         generarTodo();
         switchTab(tabId);
-        document.querySelector('.tabs-nav')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     function abrirMenuArchivo() {
@@ -1122,6 +1108,7 @@
 
     function iniciarProyectoVacio(confirmar = true) {
         if (confirmar && !confirmarDescartarCambios('crear un proyecto nuevo')) return false;
+        volverEditor();
         const hoy = new Date();
         const fechaHoy = `${String(hoy.getDate()).padStart(2, '0')}.${String(hoy.getMonth() + 1).padStart(2, '0')}.${String(hoy.getFullYear()).slice(-2)}`;
         archivoProyectoHandle = null;
@@ -1232,6 +1219,7 @@
         const data = JSON.parse(texto);
         if (typeof data !== 'object' || data === null || Array.isArray(data)) throw new Error('No es un proyecto Cecather válido.');
         cargarDatosEnPantalla(data);
+        volverEditor();
         archivoProyectoHandle = handle || null;
         nombreArchivoProyecto = nombreArchivo || '';
         if (handle) registrarArchivoReciente(handle);
@@ -1303,6 +1291,7 @@
         document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
         document.querySelector(`.tab-button[onclick="switchTab('${tabId}')"]`)?.classList.add('active');
         document.getElementById(tabId).classList.add('active');
+        document.body.classList.add('modo-vista');
     }
 
     function formatearNumero(num) { if (isNaN(num) || num === null) return "0"; return Math.round(num).toString().replace(/\B(?=(\d{3})+(?!\d))/g, "."); }
